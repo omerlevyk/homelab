@@ -15,7 +15,8 @@ spec:
     spec:
       containers:
         - name: adguard
-          image: adguard/adguardhome:latest
+          image: adguard/adguardhome:v0.107.79
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 53
               protocol: TCP
@@ -34,4 +35,3 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: adguard-pvc
-
