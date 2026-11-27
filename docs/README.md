@@ -9,6 +9,7 @@
 | [hardware.md](hardware.md) | Hardware inventory, storage layout, installation log |
 | [jobs.md](jobs.md) | Active job tracker — focus board, milestones, changelog, app roadmap |
 | [media-stack.md](media-stack.md) | Media stack build checklist (qBittorrent, *arr suite, Jellyfin) |
+| [plan-remove-adguard-home-arpa.md](plan-remove-adguard-home-arpa.md) | Plan to remove AdGuard / `*.home.arpa` and move apps to `omerlevy03.com` behind Cloudflare Access |
 
 ## Archive
 
