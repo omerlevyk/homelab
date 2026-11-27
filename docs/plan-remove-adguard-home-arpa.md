@@ -2,7 +2,8 @@
 
 Date: 2026-11-26
 Owner: Omer
-Status: Planned (not started)
+Status: In progress - Phase 0 done (2026-11-27), Phase 4 steps 1-2 done early, Phase 1 done (bypass verified;
+Allow check moves to Phase 2 because `argocd`/`grafana`/`www` have no DNS record yet), Phase 2 next
 
 ## Goal
 
@@ -15,24 +16,27 @@ Status: Planned (not started)
 
 | Access | Hostnames | Protection |
 |---|---|---|
-| Public | `omerlevy03.com`, `www`, `jellyfin` | None (Jellyfin has its own login) |
-| Private (SSO) | everything else on `*.omerlevy03.com` | Cloudflare Access, email OTP or Google |
-| Tailscale only | Vaultwarden, Home Assistant, Gotify/iGotify | Tailnet + `*.ts.net` HTTPS (Tailscale Serve) |
+| Public | `omerlevy03.com`, `www`, `jellyfin`, `homepage` | None (Jellyfin has its own login) |
+| Private (SSO) | everything else on `*.omerlevy03.com` | Cloudflare Access, email OTP |
+| Tailscale only | Vaultwarden, Home Assistant | Tailnet + `*.ts.net` HTTPS (Tailscale Serve) |
+| Own domain | `studionsl.com` (landingpage) | Unchanged, separate zone |
+| Out of scope | Gotify, iGotify | To be purged later |
 
-Why apps stay on Tailscale: the Vaultwarden mobile app and browser extension, the Home Assistant companion
-app and the iGotify iPhone push can't get past the Cloudflare Access login page.
+Why apps stay on Tailscale: the Vaultwarden mobile app and browser extension and the Home Assistant
+companion app can't get past the Cloudflare Access login page.
 
-## Decisions to confirm before starting
+## Decisions
 
-- [ ] D1: Homepage public or behind Access? It lists every service URL, so behind Access is recommended.
-- [ ] D2: Tailscale-only set: Vaultwarden, Home Assistant, Gotify/iGotify. Is that final?
-- [ ] D3: Access login method: email one-time PIN (simplest) or Google.
-- [ ] D4: Router DNS after AdGuard: `1.1.1.1` / `1.0.0.1` or the ISP's servers.
-- [ ] D5: `landingpage` / `studionsl` preview hosts: move to `landingpage.omerlevy03.com` and `studionsl.omerlevy03.com`, or drop them.
+- [x] D1: Homepage is **public**. The links behind it still require the Access login.
+- [x] D2: Tailscale-only: **Vaultwarden and Home Assistant**. Gotify/iGotify get purged later (separate task).
+- [x] D3: Access login method: **email one-time PIN**. GitHub may be added later; that needs only a new
+  identity provider plus ticking it on the app, with no policy change.
+- [x] D4: Router DNS reset to the **router's default (ISP)** servers. AdGuard is removed.
+- [x] D5: landingpage stays on **`studionsl.com`**. Its `*.home.arpa` preview hosts are just dropped, with no `omerlevy03.com` replacement.
 
 ---
 
-## Phase 0 - Prepare and back up
+## Phase 0 - Prepare and back up (DONE 2026-11-27)
 
 1. Create a working branch in the homelab repo: `git switch -c remove-adguard-home-arpa`.
 2. Back up the AdGuard config. It is the only rollback source once the PVC is gone:
@@ -45,7 +49,9 @@ app and the iGotify iPhone push can't get past the Cloudflare Access login page.
    - router DHCP DNS servers
    - Tailscale admin console > DNS: global nameservers and any split DNS for `home.arpa`
 4. Confirm the host resolver on `homeserver` no longer points at AdGuard. It should be `1.1.1.1` / `1.0.0.1`,
-   per the 2026-06-17 recovery. Make it persistent across reboots (open TODO from `jobs.md`):
+   per the 2026-06-17 recovery. Make it persistent across reboots (open TODO from `jobs.md`).
+   Step-by-step commands: [runbook-host-dns-pin.md](runbook-host-dns-pin.md).
+   Quick check:
    ```bash
    resolvectl status
    cat /etc/resolv.conf
@@ -67,8 +73,9 @@ If you add the wildcard route before Access exists, admin UIs become public.
    - Session duration: e.g. 24h
 3. Add one more Self-hosted application per public host, each with a Bypass policy (Include > Everyone).
    A more specific hostname wins over the wildcard:
-   - `omerlevy03.com`, `www.omerlevy03.com`, `jellyfin.omerlevy03.com`
-   - `homepage.omerlevy03.com` only if D1 = public
+   - `www.omerlevy03.com`, `jellyfin.omerlevy03.com`, `homepage.omerlevy03.com`
+   - The apex `omerlevy03.com` is not matched by `*.omerlevy03.com`, so it needs no bypass app.
+   - `studionsl.com` is a different zone and is not affected.
 
 Validation:
 ```bash
@@ -112,7 +119,7 @@ child app in Argo CD.
 | `gitops/apps/homepage/config/services.yaml` | Traefik link -> `https://traefik.omerlevy03.com/dashboard/` |
 | `gitops/apps/syncthing/ingress.yaml` | add `syncthing.omerlevy03.com`, update `gethomepage.dev/href` |
 | `gitops/apps/uptime-kuma/ingress.yaml` | add `uptime-kuma.omerlevy03.com`, update `href` |
-| `gitops/apps/landingpage/ingress.yaml` | per D5 |
+| `gitops/apps/landingpage/ingress.yaml` | no change (stays on `studionsl.com`, D5) |
 | `gitops/infra/argocd/ingress.yaml` | `argocd.omerlevy03.com` exists. Update `href` |
 | `gitops/kube-system/traefik-dashboard/ingressroute.yaml` | `traefik.omerlevy03.com` exists. Update `href` |
 | `gitops/obs/kube-prometheus-stack/application.yaml` | add `grafana.omerlevy03.com`, `prometheus.omerlevy03.com`. Update `href`s |
@@ -121,7 +128,7 @@ child app in Argo CD.
 
 Tailscale-only apps (D2) get no `omerlevy03.com` host:
 - Vaultwarden: keep the existing `*.ts.net` host. No change.
-- Home Assistant and Gotify/iGotify: these run on the `app-networking` chart or their own ingress. Exclude them
+- Home Assistant: runs on the `app-networking` chart. Exclude it
   from the new `omerlevy03.com` rule, for example with a per-app `public: false` / `tailscaleOnly: true` flag in
   `gitops/values/apps-values.yaml`. Then expose them with Tailscale Serve on separate HTTPS ports, for example:
   ```bash
@@ -148,9 +155,9 @@ Rollback: revert the commit. The `home.arpa` hosts still exist, so nothing break
 
 High-risk step: it changes DNS for the whole home network. Do it at a quiet time.
 
-1. Router DHCP: set DNS to the D4 servers. Remove the AdGuard IP.
-2. Tailscale admin > DNS: remove AdGuard as a nameserver and remove any `home.arpa` split DNS. Keep MagicDNS on,
-   because `*.ts.net` needs it.
+1. DONE 2026-11-27: router DHCP DNS reset to the router's default (ISP) servers.
+2. DONE 2026-11-27: Tailscale admin > DNS: global nameservers removed, "Override DNS servers" disabled.
+   Keep MagicDNS on, because `*.ts.net` needs it.
 3. Renew client leases: reconnect Wi-Fi, or reboot the TV/phones.
 4. Watch the AdGuard query log for about 24h. It should drop to zero clients.
 
@@ -174,7 +181,7 @@ Start this only after Phase 4 has been stable for at least a day.
 | `gitops/apps/homepage/ingress.yaml` | remove the `homepage.home.arpa` rule |
 | `gitops/apps/homepage/deploy.yaml` | `HOMEPAGE_ALLOWED_HOSTS: "homepage.omerlevy03.com"` |
 | `gitops/apps/homepage/config/services.yaml` | remove the AdGuard card |
-| `gitops/apps/igotify/ingress.yaml`, `middleware-root-redirect.yaml` | replace `home.arpa` with the Tailscale URL (D2) |
+| `gitops/apps/igotify/ingress.yaml`, `middleware-root-redirect.yaml` | out of scope: Gotify/iGotify get purged in a separate task |
 | `gitops/apps/syncthing/ingress.yaml` | remove `syncthing.home.arpa` |
 | `gitops/apps/uptime-kuma/ingress.yaml` | remove `uptime-kuma.home.arpa` |
 | `gitops/apps/vaultwarden/ingress.yaml` | remove `vaultwarden.home.arpa`. Keep the `ts.net` host |
