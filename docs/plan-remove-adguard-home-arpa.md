@@ -2,8 +2,7 @@
 
 Date: 2026-11-26
 Owner: Omer
-Status: In progress - Phase 0 done (2026-11-27), Phase 4 steps 1-2 done early, Phase 1 done (bypass verified;
-Allow check moves to Phase 2 because `argocd`/`grafana`/`www` have no DNS record yet), Phase 2 next
+Status: In progress - Phases 0, 1, 2 done (2026-11-27), Phase 4 steps 1-2 done early, Phase 3 next
 
 ## Goal
 
@@ -16,8 +15,8 @@ Allow check moves to Phase 2 because `argocd`/`grafana`/`www` have no DNS record
 
 | Access | Hostnames | Protection |
 |---|---|---|
-| Public | `omerlevy03.com`, `www`, `jellyfin`, `homepage` | None (Jellyfin has its own login) |
-| Private (SSO) | everything else on `*.omerlevy03.com` | Cloudflare Access, email OTP |
+| Public | `omerlevy03.com`, `www`, `jellyfin` | None (Jellyfin has its own login) |
+| Private (SSO) | everything else on `*.omerlevy03.com`, including `homepage` | Cloudflare Access, email OTP |
 | Tailscale only | Vaultwarden, Home Assistant | Tailnet + `*.ts.net` HTTPS (Tailscale Serve) |
 | Own domain | `studionsl.com` (landingpage) | Unchanged, separate zone |
 | Out of scope | Gotify, iGotify | To be purged later |
@@ -27,7 +26,7 @@ companion app can't get past the Cloudflare Access login page.
 
 ## Decisions
 
-- [x] D1: Homepage is **public**. The links behind it still require the Access login.
+- [x] D1: Homepage is **behind Access** (changed 2026-11-27, was public). Its bypass app was removed.
 - [x] D2: Tailscale-only: **Vaultwarden and Home Assistant**. Gotify/iGotify get purged later (separate task).
 - [x] D3: Access login method: **email one-time PIN**. GitHub may be added later; that needs only a new
   identity provider plus ticking it on the app, with no policy change.
@@ -61,9 +60,12 @@ Validation: backup file exists and is readable; host `resolvectl` shows no AdGua
 
 ---
 
-## Phase 1 - Cloudflare Access (do this BEFORE adding any new tunnel route)
+## Phase 1 - Cloudflare Access (DONE 2026-11-27; do this BEFORE adding any new tunnel route)
 
 If you add the wildcard route before Access exists, admin UIs become public.
+
+The app type must be Self-hosted > **Public DNS**. Private destinations apply only to WARP clients and do not
+protect public hostnames. A reusable policy on its own protects nothing; it must be attached to an app.
 
 1. Cloudflare Zero Trust > Settings > Authentication: enable One-time PIN (and Google if you chose it in D3).
 2. Access > Applications > Add > Self-hosted:
@@ -73,7 +75,7 @@ If you add the wildcard route before Access exists, admin UIs become public.
    - Session duration: e.g. 24h
 3. Add one more Self-hosted application per public host, each with a Bypass policy (Include > Everyone).
    A more specific hostname wins over the wildcard:
-   - `www.omerlevy03.com`, `jellyfin.omerlevy03.com`, `homepage.omerlevy03.com`
+   - `www.omerlevy03.com`, `jellyfin.omerlevy03.com`
    - The apex `omerlevy03.com` is not matched by `*.omerlevy03.com`, so it needs no bypass app.
    - `studionsl.com` is a different zone and is not affected.
 

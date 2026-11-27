@@ -12,7 +12,7 @@ resource "helm_release" "argocd" {
       configs = {
         cm = {
           # Argo CD uses this for links and redirects served through Traefik.
-          url = "https://argocd.home.arpa"
+          url = "https://argocd.omerlevy03.com"
         }
         params = {
           "server.insecure" = "true"

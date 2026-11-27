@@ -25,7 +25,7 @@ apps:
   radarr:
     name: radarr
     port: 7878
-    external: false
+    external: true
     homepageGroup: Media
     homepageDescription: Movie management
     pvcs:
@@ -35,7 +35,7 @@ apps:
   sonarr:
     name: sonarr
     port: 8989
-    external: false
+    external: true
     homepageGroup: Media
     homepageDescription: TV management
     pvcs:
@@ -45,7 +45,7 @@ apps:
   bazarr:
     name: bazarr
     port: 6767
-    external: false
+    external: true
     homepageGroup: Media
     homepageDescription: Subtitle management
     pvcs:
@@ -55,7 +55,7 @@ apps:
   overseerr:
     name: overseerr
     port: 5055
-    external: false
+    external: true
     homepageGroup: Applications
     homepageDescription: Media requests
     pvcs:
@@ -75,7 +75,7 @@ apps:
   qbittorrent:
     name: qbittorrent
     port: 8080
-    external: false
+    external: true
     homepageGroup: Media
     homepageDescription: Torrent client
     extraPorts:
@@ -92,7 +92,7 @@ apps:
   lidarr:
     name: lidarr
     port: 8686
-    external: false
+    external: true
     homepageGroup: Media
     homepageDescription: Music management
     pvcs:
@@ -102,7 +102,7 @@ apps:
   prowlarr:
     name: prowlarr
     port: 9696
-    external: false
+    external: true
     homepageGroup: Media
     homepageDescription: Indexer management
     pvcs:
@@ -112,7 +112,7 @@ apps:
   tdarr:
     name: tdarr
     port: 8265
-    external: false
+    external: true
     homepageGroup: Media
     homepageDescription: Media transcoding
     extraPorts:
@@ -126,7 +126,7 @@ apps:
   karakeep:
     name: karakeep
     port: 3000
-    external: false
+    external: true
     homepageGroup: Applications
     homepageDescription: Bookmarks
     pvcs:

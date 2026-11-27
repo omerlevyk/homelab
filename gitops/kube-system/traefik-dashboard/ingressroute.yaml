@@ -9,7 +9,7 @@ metadata:
     gethomepage.dev/name: Traefik
     gethomepage.dev/icon: traefik.png
     gethomepage.dev/description: Ingress dashboard
-    gethomepage.dev/href: "http://traefik.home.arpa/dashboard/"
+    gethomepage.dev/href: "https://traefik.omerlevy03.com/dashboard/"
 spec:
   entryPoints:
     - web

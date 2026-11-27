@@ -47,6 +47,7 @@ spec:
             enabled: true
             ingressClassName: traefik
             hosts:
+              - grafana.omerlevy03.com
               - grafana.home.arpa
             path: /
             annotations:
@@ -55,7 +56,7 @@ spec:
               gethomepage.dev/name: Grafana
               gethomepage.dev/icon: grafana.png
               gethomepage.dev/description: Dashboards and metrics
-              gethomepage.dev/href: "http://grafana.home.arpa"
+              gethomepage.dev/href: "https://grafana.omerlevy03.com"
           persistence:
             enabled: true
             type: sts
@@ -75,6 +76,7 @@ spec:
             enabled: true
             ingressClassName: traefik
             hosts:
+              - prometheus.omerlevy03.com
               - prometheus.home.arpa
             paths:
               - /
@@ -84,7 +86,7 @@ spec:
               gethomepage.dev/name: Prometheus
               gethomepage.dev/icon: prometheus.png
               gethomepage.dev/description: Metrics and targets
-              gethomepage.dev/href: "http://prometheus.home.arpa"
+              gethomepage.dev/href: "https://prometheus.omerlevy03.com"
           prometheusSpec:
             retention: 10d
             storageSpec:

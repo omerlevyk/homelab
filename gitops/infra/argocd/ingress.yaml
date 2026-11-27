@@ -9,7 +9,7 @@ metadata:
     gethomepage.dev/name: ArgoCD
     gethomepage.dev/icon: argo-cd.png
     gethomepage.dev/description: GitOps control plane
-    gethomepage.dev/href: "http://argocd.home.arpa"
+    gethomepage.dev/href: "https://argocd.omerlevy03.com"
 spec:
   ingressClassName: traefik
   rules:
