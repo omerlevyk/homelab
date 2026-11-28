@@ -6,13 +6,13 @@ metadata:
 data:
   # Groups. The file name (without .json) is the AutoKuma ID used by parent_name.
   group-apps.json: |
-    { "type": "group", "name": "Apps" }
+    { "type": "group", "name": "Services" }
   group-media.json: |
     { "type": "group", "name": "Media" }
   group-platform.json: |
-    { "type": "group", "name": "Platform" }
+    { "type": "group", "name": "Infra" }
   group-public.json: |
-    { "type": "group", "name": "Public" }
+    { "type": "group", "name": "StudioNSL" }
 
   # Apps (gitops/apps)
   cv.json: |
