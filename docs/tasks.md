@@ -8,9 +8,10 @@ Status rule: check the box only when the validation line under that task is true
 
 ## Open
 
-- [ ] Purge unused apps: `Karakeep`, `Syncthing`, `Gotify`, `iGotify`, `Emby`, `Anytype`.
+- [x] Purge unused apps: `Karakeep`, `Syncthing`, `Gotify`, `iGotify`, `Emby`, `Anytype`.
   No backup needed. Revoke the Karakeep OpenAI key (it is in git history).
-  Repo side done 2026-11-28; live cleanup pending.
+  Done 2026-11-28: repo purged (`c7a8c2b`), Argo CD removed Karakeep, `igotify-local-instance` deleted by hand.
+  Still open: revoke the Karakeep OpenAI key.
   Validation: no manifests, catalog entries (`appset.yaml`, `app-deployments.yaml`, `apps-values.yaml`) or
   Homepage cards remain; their Argo CD apps, PVCs and PVs are gone; `grep -rn home.arpa gitops/` has no hits.
 
