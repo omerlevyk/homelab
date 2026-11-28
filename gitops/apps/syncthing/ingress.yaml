@@ -9,11 +9,11 @@ metadata:
     gethomepage.dev/name: Syncthing
     gethomepage.dev/icon: syncthing.png
     gethomepage.dev/description: Private file sync hub
-    gethomepage.dev/href: "http://syncthing.home.arpa"
+    gethomepage.dev/href: "https://syncthing.omerlevy03.com"
 spec:
   ingressClassName: traefik
   rules:
-    - host: syncthing.home.arpa
+    - host: syncthing.omerlevy03.com
       http:
         paths:
           - path: /

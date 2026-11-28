@@ -6,11 +6,6 @@ metadata:
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: dns
----
-apiVersion: v1
-kind: Namespace
-metadata:
   name: apps
 ---
 apiVersion: v1

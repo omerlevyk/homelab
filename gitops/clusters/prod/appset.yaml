@@ -10,7 +10,6 @@ spec:
     - list:
         elements:
           # ── Wave 1 – Infrastructure ──────────────────────────────────
-          - { name: adguard,              syncWave: "1", namespace: dns }
           - { name: cloudflared,          syncWave: "1", namespace: infra }
           - { name: media-storage,        syncWave: "1", namespace: apps }
           - { name: traefik-dashboard,    syncWave: "1", namespace: kube-system }

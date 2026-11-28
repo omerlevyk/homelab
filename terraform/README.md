@@ -8,7 +8,6 @@ This repo should target `homeserver`, which is now the active cluster node.
 - Provider wiring (`kubernetes`, `helm`, `cloudflare`)
 - Core namespaces managed by Terraform:
   - `infra`
-  - `dns`
   - `apps`
   - `obs`
 - ArgoCD Helm module
