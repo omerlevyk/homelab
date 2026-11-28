@@ -9,8 +9,8 @@ Status rule: check the box only when the validation line under that task is true
 ## Open
 
 - [ ] Purge unused apps: `Karakeep`, `Syncthing`, `Gotify`, `iGotify`, `Emby`, `Anytype`.
-  Back up any data you want to keep first (Syncthing data PVC, Karakeep bookmarks). Revoke the Karakeep
-  OpenAI key.
+  No backup needed. Revoke the Karakeep OpenAI key (it is in git history).
+  Repo side done 2026-11-28; live cleanup pending.
   Validation: no manifests, catalog entries (`appset.yaml`, `app-deployments.yaml`, `apps-values.yaml`) or
   Homepage cards remain; their Argo CD apps, PVCs and PVs are gone; `grep -rn home.arpa gitops/` has no hits.
 

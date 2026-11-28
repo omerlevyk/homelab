@@ -1,13 +1,4 @@
 apps:
-  #emby:
-  #  name: emby
-  #  port: 8096
-  #  homepageGroup: Applications
-  #  homepageDescription: Media streaming
-  #  pvcs:
-  #    - name: config
-  #      size: 10Gi
-
   jellyfin:
     enabled: false
     name: jellyfin
@@ -111,21 +102,3 @@ apps:
     pvcs:
       - name: data
         size: 5Gi
-
-  karakeep:
-    name: karakeep
-    port: 3000
-    homepageGroup: Applications
-    homepageDescription: Bookmarks
-    pvcs:
-      - name: data
-        size: 10Gi
-
-  #gotify:
-  #  name: gotify
-  #  port: 80
-  #  homepageGroup: Applications
-  #  homepageDescription: Push notifications
-  #  pvcs:
-  #    - name: data
-  #      size: 1Gi

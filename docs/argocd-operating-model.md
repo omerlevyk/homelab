@@ -45,8 +45,6 @@ Examples:
 - observability/shared-service children:
   - `kube-prometheus-stack`
   - `homepage`
-  - `gotify`
-  - `igotify`
   - `uptime-kuma`
 - normal app children:
   - `jellyfin`
@@ -59,9 +57,7 @@ Examples:
   - `overseerr`
   - `tdarr`
   - `vaultwarden`
-  - `syncthing`
   - `home-assistant`
-  - `karakeep`
 
 Each child app owns:
 - sync state
@@ -112,8 +108,6 @@ Current sync-wave model:
   - observability and shared services
   - `kube-prometheus-stack`
   - `homepage`
-  - `gotify`
-  - `igotify`
   - `uptime-kuma`
 - wave `3`
   - normal application workloads

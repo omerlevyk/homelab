@@ -66,15 +66,9 @@ Current status:
 - `igotify` now starts, but its application config still needs real values.
 
 What is still left:
-- Replace placeholder values in `apps/igotify-local-instance`:
-  - `gotify_urls`
-  - `gotify_client_tokens`
-  - `secntfy_tokens`
-- Verify `gotify_urls` points to the real in-cluster Gotify service, not a placeholder string.
 - Rotate the Cloudflare connector token because it was exposed during manual recovery, then update `infra/cloudflared-token` again.
 - Consider repointing `~/.kube/config` away from the dead `homeserver-k3s-tunnel.yaml` symlink to avoid future confusion.
 - Verify ArgoCD application health/sync status after manual secret fixes.
 
 Notes:
 - `gitops/infra/cloudflared/README.md` documents the required secret, but the live failure was caused by the secret containing example text instead of a real token.
-- `gitops/apps/igotify/deploy.yaml` expects a manually supplied secret and will fail with `CreateContainerConfigError` if `igotify-local-instance` is absent.
