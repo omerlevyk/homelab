@@ -21,6 +21,7 @@ spec:
           # Public website toggle — uncomment to make studionsl.com live.
           - { name: landingpage-public,   syncWave: "2", namespace: apps}
           - { name: uptime-kuma,          syncWave: "2", namespace: apps}
+          - { name: autokuma,             syncWave: "2", namespace: apps}
   template:
     metadata:
       name: "{{ .name }}"

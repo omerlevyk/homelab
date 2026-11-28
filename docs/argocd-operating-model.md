@@ -46,6 +46,7 @@ Examples:
   - `kube-prometheus-stack`
   - `homepage`
   - `uptime-kuma`
+  - `autokuma` (Uptime Kuma monitors from git)
 - normal app children:
   - `jellyfin`
   - `qbittorrent`
@@ -109,6 +110,7 @@ Current sync-wave model:
   - `kube-prometheus-stack`
   - `homepage`
   - `uptime-kuma`
+  - `autokuma`
 - wave `3`
   - normal application workloads
   - media apps

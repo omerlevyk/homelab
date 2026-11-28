@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: autokuma
+  namespace: apps
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: autokuma
+  template:
+    metadata:
+      labels:
+        app: autokuma
+        app.kubernetes.io/name: autokuma
+    spec:
+      containers:
+        - name: autokuma
+          # uptime-kuma-v1-* images match the louislam/uptime-kuma:1 server.
+          image: ghcr.io/bigboot/autokuma:uptime-kuma-v1-2.0.0
+          env:
+            - name: TZ
+              value: Asia/Jerusalem
+            - name: AUTOKUMA__KUMA__URL
+              value: http://uptime-kuma.apps.svc.cluster.local:3001
+            - name: AUTOKUMA__KUMA__USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: autokuma-credentials
+                  key: username
+            - name: AUTOKUMA__KUMA__PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: autokuma-credentials
+                  key: password
+            - name: AUTOKUMA__DOCKER__ENABLED
+              value: "false"
+            - name: AUTOKUMA__STATIC_MONITORS
+              value: /monitors
+            # ConfigMap volume keys are symlinks; without this they are skipped.
+            - name: AUTOKUMA__FILES__FOLLOW_SYMLINKS
+              value: "true"
+            - name: AUTOKUMA__DEFAULT_SETTINGS
+              value: |-
+                http.interval: 60
+                http.max_retries: 3
+                port.interval: 60
+                port.max_retries: 3
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: monitors
+              mountPath: /monitors
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: autokuma-data-pvc
+        - name: monitors
+          configMap:
+            name: autokuma-monitors

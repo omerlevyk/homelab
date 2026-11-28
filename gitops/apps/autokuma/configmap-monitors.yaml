@@ -1,0 +1,75 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: autokuma-monitors
+  namespace: apps
+data:
+  # Groups. The file name (without .json) is the AutoKuma ID used by parent_name.
+  group-apps.json: |
+    { "type": "group", "name": "Apps" }
+  group-media.json: |
+    { "type": "group", "name": "Media" }
+  group-platform.json: |
+    { "type": "group", "name": "Platform" }
+  group-public.json: |
+    { "type": "group", "name": "Public" }
+
+  # Apps (gitops/apps)
+  cv.json: |
+    { "type": "http", "name": "CV", "parent_name": "group-apps",
+      "url": "http://cv.apps.svc.cluster.local:8080/healthz" }
+  landingpage.json: |
+    { "type": "http", "name": "Landing page", "parent_name": "group-apps",
+      "url": "http://landingpage.apps.svc.cluster.local:8080/" }
+  # TCP check: homepage rejects requests whose Host is not homepage.omerlevy03.com.
+  homepage.json: |
+    { "type": "port", "name": "Homepage", "parent_name": "group-apps",
+      "hostname": "homepage.apps.svc.cluster.local", "port": 3000 }
+  ollama.json: |
+    { "type": "http", "name": "Ollama", "parent_name": "group-apps",
+      "url": "http://ollama.apps.svc.cluster.local:11434/api/tags" }
+  home-assistant.json: |
+    { "type": "http", "name": "Home Assistant", "parent_name": "group-apps",
+      "url": "http://home-assistant.apps.svc.cluster.local:8123/" }
+
+  # Media (gitops/app-deployments, Services from gitops/charts/app-networking)
+  jellyfin.json: |
+    { "type": "http", "name": "Jellyfin", "parent_name": "group-media",
+      "url": "http://jellyfin.apps.svc.cluster.local:8096/health" }
+  overseerr.json: |
+    { "type": "http", "name": "Overseerr", "parent_name": "group-media",
+      "url": "http://overseerr.apps.svc.cluster.local:5055/api/v1/status" }
+  qbittorrent.json: |
+    { "type": "http", "name": "qBittorrent", "parent_name": "group-media",
+      "url": "http://qbittorrent.apps.svc.cluster.local:8080/" }
+  radarr.json: |
+    { "type": "http", "name": "Radarr", "parent_name": "group-media",
+      "url": "http://radarr.apps.svc.cluster.local:7878/ping" }
+  sonarr.json: |
+    { "type": "http", "name": "Sonarr", "parent_name": "group-media",
+      "url": "http://sonarr.apps.svc.cluster.local:8989/ping" }
+  lidarr.json: |
+    { "type": "http", "name": "Lidarr", "parent_name": "group-media",
+      "url": "http://lidarr.apps.svc.cluster.local:8686/ping" }
+  prowlarr.json: |
+    { "type": "http", "name": "Prowlarr", "parent_name": "group-media",
+      "url": "http://prowlarr.apps.svc.cluster.local:9696/ping" }
+  bazarr.json: |
+    { "type": "http", "name": "Bazarr", "parent_name": "group-media",
+      "url": "http://bazarr.apps.svc.cluster.local:6767/" }
+
+  # Platform (infra / obs)
+  argocd.json: |
+    { "type": "http", "name": "ArgoCD", "parent_name": "group-platform",
+      "url": "http://argocd-server.infra.svc.cluster.local/healthz" }
+  grafana.json: |
+    { "type": "http", "name": "Grafana", "parent_name": "group-platform",
+      "url": "http://obs-grafana.obs.svc.cluster.local/api/health" }
+  prometheus.json: |
+    { "type": "http", "name": "Prometheus", "parent_name": "group-platform",
+      "url": "http://obs-kube-prometheus-stack-prometheus.obs.svc.cluster.local:9090/-/healthy" }
+
+  # Public end-to-end check (Cloudflare Tunnel -> Traefik -> landingpage, no Access login)
+  studionsl.json: |
+    { "type": "http", "name": "studionsl.com", "parent_name": "group-public",
+      "url": "https://studionsl.com/" }
