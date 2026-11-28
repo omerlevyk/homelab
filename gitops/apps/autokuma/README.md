@@ -6,7 +6,10 @@ Creates the Uptime Kuma monitors from git. The monitor definitions are in
 
 ## How it works
 - Connects to `http://uptime-kuma.apps.svc.cluster.local:3001` with the Kuma admin login.
-- Reads `/monitors` (the ConfigMap) on every sync, then creates, updates or deletes monitors to match.
+- An initContainer copies the ConfigMap's top-level `*.json` files into `/monitors` (emptyDir).
+  Mounting the ConfigMap directly makes AutoKuma also read the hidden `..<timestamp>/` copies
+  and create every monitor twice.
+- Reads `/monitors` on every sync, then creates, updates or deletes monitors to match.
 - Keeps its state in a SQLite DB on `autokuma-data-pvc` (`/data`).
 - Image `uptime-kuma-v1-*` matches the `louislam/uptime-kuma:1` server. If Kuma is upgraded to v2, switch to the plain tag (e.g. `2.0.0`).
 
@@ -28,7 +31,9 @@ Creates the Uptime Kuma monitors from git. The monitor definitions are in
    `kubectl -n apps rollout restart deploy/autokuma`
 
 ## Adding a monitor
-Add an entry to `configmap-monitors.yaml` and push. Use the in-cluster Service URL
+Add an entry to `configmap-monitors.yaml`, push, wait for ArgoCD to sync, then restart the pod
+so the initContainer copies the new files: `kubectl -n apps rollout restart deploy/autokuma`.
+Use the in-cluster Service URL
 (`http://<svc>.<namespace>.svc.cluster.local:<port>`), not `*.omerlevy03.com`
 (those return the Cloudflare Access login). Removing an entry deletes the monitor.
 

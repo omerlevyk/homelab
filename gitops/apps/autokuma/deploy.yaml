@@ -16,6 +16,26 @@ spec:
         app: autokuma
         app.kubernetes.io/name: autokuma
     spec:
+      # ConfigMap volumes also hold hidden ..<timestamp>/ copies of every key; AutoKuma
+      # walks subfolders and would create each monitor twice. Copy only the top-level
+      # files into a plain directory instead.
+      initContainers:
+        - name: copy-monitors
+          image: busybox:1.36
+          command: ["sh", "-c", "cp -L /configmap/*.json /monitors/"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 32Mi
+          volumeMounts:
+            - name: monitors-configmap
+              mountPath: /configmap
+              readOnly: true
+            - name: monitors
+              mountPath: /monitors
       containers:
         - name: autokuma
           # uptime-kuma-v1-* images match the louislam/uptime-kuma:1 server.
@@ -39,9 +59,6 @@ spec:
               value: "false"
             - name: AUTOKUMA__STATIC_MONITORS
               value: /monitors
-            # ConfigMap volume keys are symlinks; without this they are skipped.
-            - name: AUTOKUMA__FILES__FOLLOW_SYMLINKS
-              value: "true"
             - name: AUTOKUMA__DEFAULT_SETTINGS
               value: |-
                 http.interval: 60
@@ -66,5 +83,7 @@ spec:
           persistentVolumeClaim:
             claimName: autokuma-data-pvc
         - name: monitors
+          emptyDir: {}
+        - name: monitors-configmap
           configMap:
             name: autokuma-monitors
