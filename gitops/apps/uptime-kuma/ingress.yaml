@@ -9,11 +9,11 @@ metadata:
     gethomepage.dev/name: Uptime Kuma
     gethomepage.dev/icon: uptime-kuma.png
     gethomepage.dev/description: Endpoint monitoring
-    gethomepage.dev/href: "http://uptime-kuma.home.arpa"
+    gethomepage.dev/href: "https://uptime-kuma.omerlevy03.com"
 spec:
   ingressClassName: traefik
   rules:
-    - host: uptime-kuma.home.arpa
+    - host: uptime-kuma.omerlevy03.com
       http:
         paths:
           - path: /

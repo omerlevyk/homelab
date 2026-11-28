@@ -1,5 +1,5 @@
 locals {
-  namespaces = toset(["infra", "dns", "apps", "obs"])
+  namespaces = toset(["infra", "apps", "obs"])
 }
 
 resource "kubernetes_namespace_v1" "core" {

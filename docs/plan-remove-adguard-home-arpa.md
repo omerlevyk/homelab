@@ -2,7 +2,7 @@
 
 Date: 2026-11-26
 Owner: Omer
-Status: In progress - Phases 0-3 done (2026-11-27), Phase 4 steps 1-2 done early, Phase 4 steps 3-4 next
+Status: In progress - Phases 0-4 done (2026-11-28), Phase 5 on branch `phase5-remove-home-arpa`, Phase 6 next
 
 ## Goal
 
@@ -27,7 +27,8 @@ companion app can't get past the Cloudflare Access login page.
 ## Decisions
 
 - [x] D1: Homepage is **behind Access** (changed 2026-11-27, was public). Its bypass app was removed.
-- [x] D2: Tailscale-only: **Vaultwarden and Home Assistant**. Gotify/iGotify get purged later (separate task).
+- [x] D2: Tailscale-only: **Vaultwarden**. Home Assistant moved behind Access on `home-assistant.omerlevy03.com`
+  (changed 2026-11-28; the HA mobile app cannot pass the Access login). Gotify/iGotify get purged later (separate task).
 - [x] D3: Access login method: **email one-time PIN**. GitHub may be added later; that needs only a new
   identity provider plus ticking it on the app, with no policy change.
 - [x] D4: Router DNS reset to the **router's default (ISP)** servers. AdGuard is removed.
@@ -76,6 +77,8 @@ protect public hostnames. A reusable policy on its own protects nothing; it must
 3. Add one more Self-hosted application per public host, each with a Bypass policy (Include > Everyone).
    A more specific hostname wins over the wildcard:
    - `www.omerlevy03.com`, `jellyfin.omerlevy03.com`
+   - Done as one app `public-bypass` (Public hostname type, both hostnames, Bypass + Everyone).
+     Verified 2026-11-28: www/jellyfin open, all other hosts show the `homelab-private` login.
    - The apex `omerlevy03.com` is not matched by `*.omerlevy03.com`, so it needs no bypass app.
    - `studionsl.com` is a different zone and is not affected.
 

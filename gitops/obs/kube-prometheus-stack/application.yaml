@@ -48,7 +48,6 @@ spec:
             ingressClassName: traefik
             hosts:
               - grafana.omerlevy03.com
-              - grafana.home.arpa
             path: /
             annotations:
               gethomepage.dev/enabled: "true"
@@ -77,7 +76,6 @@ spec:
             ingressClassName: traefik
             hosts:
               - prometheus.omerlevy03.com
-              - prometheus.home.arpa
             paths:
               - /
             annotations:

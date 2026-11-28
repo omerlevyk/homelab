@@ -14,7 +14,7 @@ spec:
   entryPoints:
     - web
   routes:
-    - match: Host(`traefik.omerlevy03.com`) || Host(`traefik.home.arpa`)
+    - match: Host(`traefik.omerlevy03.com`)
       kind: Rule
       services:
         - kind: TraefikService

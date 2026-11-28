@@ -13,16 +13,6 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: vaultwarden.home.arpa
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: vaultwarden
-                port:
-                  number: 80
     - host: homeserver.tail73dbc9.ts.net
       http:
         paths:

@@ -2,7 +2,6 @@ apps:
   #emby:
   #  name: emby
   #  port: 8096
-  #  external: false
   #  homepageGroup: Applications
   #  homepageDescription: Media streaming
   #  pvcs:
@@ -13,7 +12,6 @@ apps:
     enabled: false
     name: jellyfin
     port: 8096
-    external: true
     homepageGroup: Applications
     homepageDescription: Media streaming
     extraAnnotations:
@@ -25,7 +23,6 @@ apps:
   radarr:
     name: radarr
     port: 7878
-    external: true
     homepageGroup: Media
     homepageDescription: Movie management
     pvcs:
@@ -35,7 +32,6 @@ apps:
   sonarr:
     name: sonarr
     port: 8989
-    external: true
     homepageGroup: Media
     homepageDescription: TV management
     pvcs:
@@ -45,7 +41,6 @@ apps:
   bazarr:
     name: bazarr
     port: 6767
-    external: true
     homepageGroup: Media
     homepageDescription: Subtitle management
     pvcs:
@@ -55,7 +50,6 @@ apps:
   overseerr:
     name: overseerr
     port: 5055
-    external: true
     homepageGroup: Applications
     homepageDescription: Media requests
     pvcs:
@@ -65,7 +59,6 @@ apps:
   home-assistant:
     name: home-assistant
     port: 8123
-    external: false
     homepageGroup: Applications
     homepageDescription: Home automation
     pvcs:
@@ -75,7 +68,6 @@ apps:
   qbittorrent:
     name: qbittorrent
     port: 8080
-    external: true
     homepageGroup: Media
     homepageDescription: Torrent client
     extraPorts:
@@ -92,7 +84,6 @@ apps:
   lidarr:
     name: lidarr
     port: 8686
-    external: true
     homepageGroup: Media
     homepageDescription: Music management
     pvcs:
@@ -102,7 +93,6 @@ apps:
   prowlarr:
     name: prowlarr
     port: 9696
-    external: true
     homepageGroup: Media
     homepageDescription: Indexer management
     pvcs:
@@ -112,7 +102,6 @@ apps:
   tdarr:
     name: tdarr
     port: 8265
-    external: true
     homepageGroup: Media
     homepageDescription: Media transcoding
     extraPorts:
@@ -126,7 +115,6 @@ apps:
   karakeep:
     name: karakeep
     port: 3000
-    external: true
     homepageGroup: Applications
     homepageDescription: Bookmarks
     pvcs:
@@ -136,7 +124,6 @@ apps:
   #gotify:
   #  name: gotify
   #  port: 80
-  #  external: false
   #  homepageGroup: Applications
   #  homepageDescription: Push notifications
   #  pvcs:
