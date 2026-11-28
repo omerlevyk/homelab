@@ -1,0 +1,43 @@
+# Homelab Tasks
+
+Date created: 2026-11-28
+Owner: Omer
+Status rule: check the box only when the validation line under that task is true.
+
+---
+
+## Open
+
+- [ ] Purge unused apps: `Karakeep`, `Syncthing`, `Gotify`, `iGotify`, `Emby`, `Anytype`.
+  Back up any data you want to keep first (Syncthing data PVC, Karakeep bookmarks). Revoke the Karakeep
+  OpenAI key.
+  Validation: no manifests, catalog entries (`appset.yaml`, `app-deployments.yaml`, `apps-values.yaml`) or
+  Homepage cards remain; their Argo CD apps, PVCs and PVs are gone; `grep -rn home.arpa gitops/` has no hits.
+
+- [ ] Add MFA to Cloudflare Access (`homelab-private`).
+  Validation: logging in to a private `*.omerlevy03.com` host needs a second factor (for example GitHub or
+  Google login with 2FA), and the `public-bypass` hosts still open directly.
+
+- [ ] Connect `Overseerr` to a Telegram bot.
+  Validation: a new request and an approval each send a Telegram message; the bot token is stored only in
+  Overseerr settings, not in git.
+
+- [ ] Set up `Uptime Kuma`.
+  Validation: the app is enabled in `appset.yaml`, every running app has a monitor, and a test alert reaches
+  Telegram.
+
+- [ ] Set up `Tdarr`.
+  Validation: the media libraries are added, transcode plugins are configured, and one test file is
+  transcoded and replaced successfully.
+
+- [ ] Organize the files in the repo.
+  Validation: one clear layout for app manifests (`gitops/apps` vs `gitops/app-deployments` vs the
+  `app-networking` chart), stale docs are archived or removed, and `docs/README.md` indexes every doc.
+
+---
+
+## Notes
+
+- Gotify is being purged, so Telegram is the alert channel for Uptime Kuma and Overseerr.
+- Pending from the AdGuard removal: drop the `dns` namespace from the Terraform state at the next
+  `terraform plan` (`terraform apply -refresh-only -var-file=env/prod/terraform.tfvars`).

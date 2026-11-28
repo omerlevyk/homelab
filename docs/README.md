@@ -10,6 +10,7 @@
 | [jobs.md](jobs.md) | Active job tracker — focus board, milestones, changelog, app roadmap |
 | [media-stack.md](media-stack.md) | Media stack build checklist (qBittorrent, *arr suite, Jellyfin) |
 | [plan-remove-adguard-home-arpa.md](plan-remove-adguard-home-arpa.md) | Plan to remove AdGuard / `*.home.arpa` and move apps to `omerlevy03.com` behind Cloudflare Access |
+| [tasks.md](tasks.md) | Open homelab tasks with validation lines |
 
 ## Archive
 
