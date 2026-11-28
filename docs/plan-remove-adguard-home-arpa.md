@@ -2,7 +2,7 @@
 
 Date: 2026-11-26
 Owner: Omer
-Status: In progress - Phases 0, 1, 2 done (2026-11-27), Phase 4 steps 1-2 done early, Phase 3 next
+Status: In progress - Phases 0-3 done (2026-11-27), Phase 4 steps 1-2 done early, Phase 4 steps 3-4 next
 
 ## Goal
 
@@ -49,7 +49,7 @@ companion app can't get past the Cloudflare Access login page.
    - Tailscale admin console > DNS: global nameservers and any split DNS for `home.arpa`
 4. Confirm the host resolver on `homeserver` no longer points at AdGuard. It should be `1.1.1.1` / `1.0.0.1`,
    per the 2026-06-17 recovery. Make it persistent across reboots (open TODO from `jobs.md`).
-   Step-by-step commands: [runbook-host-dns-pin.md](runbook-host-dns-pin.md).
+   Done with a netplan override `/etc/netplan/60-dns.yaml` (`use-dns: false`, `1.1.1.1` / `1.0.0.1`).
    Quick check:
    ```bash
    resolvectl status
@@ -90,7 +90,7 @@ Rollback: delete the Access applications. Nothing in the cluster changes.
 
 ---
 
-## Phase 2 - Tunnel route and DNS
+## Phase 2 - Tunnel route and DNS (DONE 2026-11-27)
 
 1. Zero Trust > Networks > Tunnels > the homelab tunnel > Public hostnames:
    - Add `*.omerlevy03.com` -> `http://traefik.kube-system.svc.cluster.local:80`
@@ -108,7 +108,7 @@ Rollback: remove the wildcard route and the wildcard CNAME.
 
 ---
 
-## Phase 3 - Repo: add `omerlevy03.com` hosts (keep `home.arpa` for now)
+## Phase 3 - Repo: add `omerlevy03.com` hosts (keep `home.arpa` for now) (DONE 2026-11-27, ad428ae)
 
 Add the new hosts next to the old ones, so both work during the switch. Make a single commit and sync each
 child app in Argo CD.
