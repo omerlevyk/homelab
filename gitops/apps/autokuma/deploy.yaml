@@ -39,7 +39,8 @@ spec:
       containers:
         - name: autokuma
           # uptime-kuma-v1-* images match the louislam/uptime-kuma:1 server.
-          image: ghcr.io/bigboot/autokuma:uptime-kuma-v1-2.0.0
+          # 2.1.0-rc.2: 2.0.0 creates duplicate monitors in batch syncs (AutoKuma #177).
+          image: ghcr.io/bigboot/autokuma:uptime-kuma-v1-2.1.0-rc.2
           env:
             - name: TZ
               value: Asia/Jerusalem
@@ -72,6 +73,12 @@ spec:
             limits:
               cpu: 200m
               memory: 128Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8090
+            initialDelaySeconds: 30
+            periodSeconds: 30
           volumeMounts:
             - name: data
               mountPath: /data

@@ -11,7 +11,10 @@ Creates the Uptime Kuma monitors from git. The monitor definitions are in
   and create every monitor twice.
 - Reads `/monitors` on every sync, then creates, updates or deletes monitors to match.
 - Keeps its state in a SQLite DB on `autokuma-data-pvc` (`/data`).
-- Image `uptime-kuma-v1-*` matches the `louislam/uptime-kuma:1` server. If Kuma is upgraded to v2, switch to the plain tag (e.g. `2.0.0`).
+- Image `uptime-kuma-v1-*` matches the `louislam/uptime-kuma:1` server. If Kuma is upgraded to v2, switch to the plain tag (e.g. `2.1.0-rc.2`).
+- Pinned to `2.1.0-rc.2`: `2.0.0` creates duplicate monitors when it adds many at once (AutoKuma #177).
+- Changing an entry name (the AutoKuma ID) deletes the old monitor and creates a new one (history is lost).
+  To rename what you see in Kuma, change only the `name` field.
 
 ## Bootstrap (manual, once)
 1. Open Uptime Kuma and create the admin account.
