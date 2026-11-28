@@ -14,10 +14,10 @@ This ArgoCD application installs Prometheus and Grafana into the `obs` namespace
 - `kubeEtcd`, `kubeControllerManager`, `kubeScheduler`, and `kubeProxy` scrapes disabled to avoid noisy single-node k3s failures
 
 ## Private access
-- Grafana: `http://grafana.home.arpa`
-- Prometheus: `http://prometheus.home.arpa`
+- Grafana: `https://grafana.omerlevy03.com`
+- Prometheus: `https://prometheus.omerlevy03.com`
 
-These hostnames still need matching AdGuard DNS rewrites if they are not already covered by your wildcard/internal DNS path.
+Both are behind the Cloudflare Access login (`homelab-private`).
 
 ## Grafana login
 The chart creates the Grafana admin secret in-cluster. After sync, retrieve it with:

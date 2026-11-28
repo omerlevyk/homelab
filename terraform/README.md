@@ -33,7 +33,7 @@ terraform plan -var-file=env/prod/terraform.tfvars -var='enable_cloudflare_tunne
 - Verify the kubeconfig path/context point at `homeserver` before every Terraform apply.
 - Keep homelab kubeconfig isolated from other projects.
 - Do not commit Cloudflare API tokens to git; use environment variables.
-- Avoid applying destructive changes to `dns` resources without a backup/rollback plan.
+- Avoid applying destructive changes to Cloudflare DNS/tunnel resources without a backup/rollback plan.
 
 ## Recovery Notes
 

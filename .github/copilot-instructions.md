@@ -9,7 +9,7 @@ ownership, and call out availability or data risks.
 - `terraform/` bootstraps namespaces, ArgoCD, and optional Cloudflare
   tunnel/DNS resources. Run Terraform commands from this directory.
 - `gitops/` is the desired state reconciled by ArgoCD.
-- `gitops/apps/<app>/`, `gitops/infra/<component>/`, `gitops/dns/adguard/`, and
+- `gitops/apps/<app>/`, `gitops/infra/<component>/`, and
   `gitops/obs/<component>/` hold Kustomize-managed workloads.
 - `gitops/app-deployments/` holds standalone manifests selected by the
   `app-deployments` ApplicationSet in `gitops/clusters/prod/app-deployments.yaml`.
@@ -49,8 +49,8 @@ ownership, and call out availability or data risks.
   private network details. Reference an existing Secret and document required
   keys or manual bootstrap steps in the component README when needed.
 - Do not rotate, replace, or apply live secrets as part of a normal manifest
-  change. Changes to `dns` resources need an explicit rollback plan because they
-  can disrupt the whole network.
+  change. Changes to Cloudflare DNS records, tunnel routes or Access apps need
+  an explicit rollback plan because they can cut off access to every app.
 - Do not run `terraform apply`, destructive commands, or live `kubectl` write
   operations unless the user explicitly asks. For high-risk changes, state the
   rollout order, impact, and rollback path.

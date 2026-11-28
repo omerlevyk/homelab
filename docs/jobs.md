@@ -21,7 +21,7 @@ Validation: storage decision and migration note exist in repo docs.
 - [ ] Finalize backup retention + target documentation.
 Validation: policy and target are documented and match running config.
 
-- [ ] Make app access private-by-default.
+- [x] Make app access private-by-default.
 Validation: app UIs are not reachable via public internet domains.
 
 - [ ] Enforce Tailscale-only remote access.
@@ -32,7 +32,7 @@ Validation: access from outside LAN works only when client is connected to Tails
 Validation: no plaintext credentials in git history.
 
 - [ ] Add `Home Assistant` integrations for homelab visibility.
-Validation: `Jellyfin`, `AdGuard Home`, `Uptime Kuma`, Android TV, and the HA mobile app are connected or intentionally skipped with a reason documented.
+Validation: `Jellyfin`, `Uptime Kuma`, Android TV, and the HA mobile app are connected or intentionally skipped with a reason documented.
 
 - [ ] Build first `Home Assistant` dashboard for media + homelab status.
 Validation: one dashboard shows service health, media status, and key device/entity controls in a useful layout.
@@ -40,8 +40,8 @@ Validation: one dashboard shows service health, media status, and key device/ent
 - [ ] Create first `Home Assistant` automations.
 Validation: at least 3 automations run successfully in real use.
 
-- [ ] Restrict admin surfaces to private access only.
-Validation: ArgoCD/Traefik/AdGuard/admin endpoints are not publicly exposed.
+- [x] Restrict admin surfaces to private access only.
+Validation: ArgoCD/Traefik/Grafana/admin endpoints are not publicly exposed.
 
 - [ ] Add baseline RBAC and pod security constraints.
 Validation: service accounts are namespace-scoped and no unnecessary privileged pods.
@@ -49,7 +49,7 @@ Validation: service accounts are namespace-scoped and no unnecessary privileged 
 - [ ] Deploy minimum observability stack: Prometheus + Grafana + Uptime Kuma.
 Validation: Prometheus/Grafana dashboards load, and Uptime Kuma endpoint checks run on schedule.
 
-- [ ] Add alerts for DNS failure, ingress failure, and low disk.
+- [ ] Add alerts for tunnel failure, ingress failure, and low disk.
 Validation: test alert fires and is received on chosen channel.
 
 ### Runbooks
@@ -86,14 +86,14 @@ Validation: `docker ps` shows no active Traefik container and ports `80/443` are
 - [x] k3s single-node cluster installed and healthy.
 Validation: `kubectl get nodes` returns one `Ready` node.
 
-- [x] Namespaces created: `infra`, `dns`, `apps`, `obs`.
-Validation: `kubectl get ns` includes all 4 namespaces.
+- [x] Namespaces created: `infra`, `apps`, `obs` (`dns` removed 2026-11-28).
+Validation: `kubectl get ns` includes all 3 namespaces.
 
 - [x] k3s Traefik is the only active ingress controller.
 Validation: one active Traefik deployment/service in cluster and no external Docker Traefik.
 
-- [x] AdGuard deployed with persistent storage and LAN DNS active.
-Validation: pod `Running`, PVC `Bound`, LAN clients resolve/block as configured.
+- [x] AdGuard removed (2026-11-28); router uses its default (ISP) DNS.
+Validation: no LAN client uses the server for DNS.
 
 - [x] Cloudflare Tunnel deployed and healthy.
 Validation: tunnel connected and routes mapped correctly.
@@ -101,8 +101,8 @@ Validation: tunnel connected and routes mapped correctly.
 - [x] First app rollout complete: Jellyfin via GitOps.
 Validation: ArgoCD app healthy and service reachable through intended path.
 
-- [x] Internal DNS hostnames on `*.home.arpa` configured.
-Validation: LAN and Tailscale clients resolve internal hostnames and reach apps.
+- [x] All app hostnames on `*.omerlevy03.com` behind Cloudflare Access (`*.home.arpa` removed 2026-11-28).
+Validation: private hosts redirect to the Access login; `www` and `jellyfin` open directly.
 
 ---
 
@@ -217,6 +217,18 @@ Validation: LAN and Tailscale clients resolve internal hostnames and reach apps.
   - revert repo changes that incorrectly assumed the live k3s node name changed to `homeserver`
   - fix remaining app-level readiness issues for `Home Assistant`, `iGotify`, `Syncthing`, `Uptime Kuma`, and `Vaultwarden`
 
+### 2026-11-27 to 2026-11-28
+- Removed AdGuard Home and every `*.home.arpa` hostname (plan: `docs/plan-remove-adguard-home-arpa.md`).
+- Pinned the server host resolver to `1.1.1.1` / `1.0.0.1` with a netplan override (no self-referencing DNS).
+- Cloudflare Access: One-time PIN login, `homelab-private` on `*.omerlevy03.com` (Allow your email),
+  `public-bypass` for `www` and `jellyfin`.
+- Wildcard tunnel route and proxied wildcard DNS record `*.omerlevy03.com` -> Traefik.
+- All apps moved to `<app>.omerlevy03.com`; the `app-networking` chart no longer has the `external` flag.
+- Home Assistant moved behind Access; Vaultwarden stays Tailscale-only (`*.ts.net`).
+- Router reset to default DNS after the purge cut home internet (the router still forwarded DNS to the server).
+- AdGuard app, PVC and the `dns` namespace deleted. Pending: drop `dns` from the Terraform state at the next
+  `terraform plan`.
+
 ---
 
 ## Applications Roadmap (Checklist)
@@ -229,7 +241,7 @@ Legend:
 ### Home / Productivity
 - [x] HomePage (`Must`)
 - [ ] Home Assistant (`Optional`)
-Validation: ArgoCD app is healthy, PVC is `Bound`, `home-assistant.home.arpa` is reachable on LAN/Tailscale, Homepage shows one `Home Assistant` card, and first core integrations are connected.
+Validation: ArgoCD app is healthy, PVC is `Bound`, `home-assistant.omerlevy03.com` is reachable after the Access login, Homepage shows one `Home Assistant` card, and first core integrations are connected.
 - [x] Syncthing (`Must`)
 - [x] Vaultwarden (`Must`)
 
@@ -266,7 +278,6 @@ Recommended rollout order (next 5):
 - [x] Jellyfin integration
 - [ ] Home Assistant mobile app
 - [ ] Android TV integration
-- [ ] AdGuard Home integration
 - [ ] Uptime Kuma integration or HA-facing health sensors
 - [ ] Router/network integration if supported
 

@@ -2,7 +2,7 @@
 
 Date: 2026-11-26
 Owner: Omer
-Status: In progress - Phases 0-4 done (2026-11-28), Phase 5 on branch `phase5-remove-home-arpa`, Phase 6 next
+Status: Done 2026-11-28 (Phases 0-6). Pending: Terraform state cleanup for `dns` (see Phase 5)
 
 ## Goal
 
@@ -214,6 +214,10 @@ Optional follow-up: remove the now-empty `dns` namespace from `terraform/main.tf
 `gitops/clusters/prod/namespaces.yaml` if it is listed there. This needs `terraform plan`/`apply`; review it
 first.
 
+Done 2026-11-28: `dns` removed from both files and the namespace deleted by hand. Deferred: Terraform state
+still lists `dns`. The next `terraform plan` should show only that namespace as gone; clean it with
+`terraform apply -refresh-only -var-file=env/prod/terraform.tfvars` before any other apply.
+
 Validation:
 ```bash
 grep -rn "home.arpa\|adguard" gitops/ terraform/ --include=*.yaml --include=*.tf   # no hits
@@ -227,7 +231,7 @@ repeat the Phase 4 rollback.
 
 ---
 
-## Phase 6 - Docs cleanup
+## Phase 6 - Docs cleanup (DONE 2026-11-28)
 
 - `docs/architecture.md`: replace the AdGuard sections (3.1, 3.3, 4.3) and the `dns` namespace with the new
   access model.

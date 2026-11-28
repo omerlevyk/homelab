@@ -1,14 +1,15 @@
-# HomeLab Design: Cloudflare Domain + Home Ad Blocking (IaC: Terraform + Helm on k3s)
+# HomeLab Design: Cloudflare Domain + Zero Trust Access (IaC: Terraform + Helm on k3s)
 
 Date: 2026-02-28  
-Goal: A HomeLab system with separate compute and storage roles: Ubuntu VM for k3s workloads and a dedicated TrueNAS VM for storage, with secure external access through Cloudflare Tunnel and network-wide ad blocking using a DNS sinkhole (AdGuard Home), fully managed as IaC (Terraform + Helm).
+Updated: 2026-11-28 (AdGuard Home and `*.home.arpa` removed; see `plan-remove-adguard-home-arpa.md`)  
+Goal: A HomeLab system with separate compute and storage roles: Ubuntu VM for k3s workloads and a dedicated TrueNAS VM for storage, with secure external access through Cloudflare Tunnel and private app access through Cloudflare Access and Tailscale, fully managed as IaC (Terraform + Helm).
 
 ---
 
 ## 1) Goals and Requirements
 
 ### Goals
-- **Network-wide ad blocking** (DNS level) without installing software on every device.
+- **Private app UIs by default**: every app on `*.omerlevy03.com` sits behind a Cloudflare Access login.
 - **No open inbound internet ports** (Zero Trust).
 - **Access to public services** (Nextcloud/Immich, etc.) through Cloudflare Tunnel.
 - **Internal admin access** through Tailscale.
@@ -16,7 +17,7 @@ Goal: A HomeLab system with separate compute and storage roles: Ubuntu VM for k3
 - **Full IaC**: Terraform creates and manages Helm releases + resources (including Cloudflare if needed).
 
 ### Non-Functional Requirements
-- DNS must be **stable** (if DNS goes down, the home network effectively goes down).
+- **No self-hosted home DNS**: the router uses its default (ISP) DNS, so a cluster outage never takes the home network down.
 - Application persistence (PVC + ZFS snapshots).
 - Security separation: Public / Internal / Admin.
 
@@ -40,10 +41,6 @@ Hypervisor Host
   |     |    - ArgoCD (GitOps)
   |     |    - Secrets: SOPS/Sealed-Secrets
   |     |
-  |     |-- Network Services
-  |     |    - AdGuard Home (DNS ad-block)
-  |     |    - MetalLB (optional, for stable LAN IP)
-  |     |
   |     |-- Apps
   |     |    - Nextcloud, Immich, Vaultwarden, MinIO (optional)
   |     |    - Jellyfin, Sonarr, Radarr, Navidrome
@@ -61,26 +58,27 @@ Hypervisor Host
 
 ## 3) Architectural Decisions (Key Decisions)
 
-### 3.1 DNS Ad Blocking: AdGuard Home (Recommended)
-- Runs as a DNS sinkhole with a convenient UI and good stability on k8s.
-- Also provides local DNS records (internal names such as `grafana.home`).
+### 3.1 Home DNS: None (AdGuard Home removed 2026-11-28)
+- The cluster does not run DNS. Self-hosted DNS made the whole home network depend on the server and caused
+  repeated outages.
+- Router: default (ISP) DNS for DHCP clients. Server host resolver: pinned to `1.1.1.1` / `1.0.0.1`.
+- No `*.home.arpa` names. All apps use public names on `omerlevy03.com`.
 
 ### 3.2 Access Separation
 - Public (internet): only through Cloudflare Tunnel for HTTP/HTTPS.
-- Admin: only through Tailscale (`SSH`, `ArgoCD UI`, `Grafana internal`).
-- LAN: DNS (AdGuard) available only to the home network.
+- Private web UIs: `*.omerlevy03.com` behind Cloudflare Access (app `homelab-private`, policy `allow-omer`,
+  one-time PIN login). This includes ArgoCD, Grafana, Traefik, Homepage, Home Assistant and the media apps.
+- Public exceptions: app `public-bypass` (Bypass + Everyone) for `www` and `jellyfin`, because TV/mobile
+  clients cannot complete the Access login. `omerlevy03.com` (CV) and `studionsl.com` are outside the wildcard.
+- Tailscale only: Vaultwarden (`*.ts.net` via Tailscale Serve), SSH and the k8s API.
 
-### 3.3 DNS Stability (Critical)
-Choose one option:
-
-- Option A (recommended): `MetalLB + LoadBalancer Service`.
-  - AdGuard gets a fixed LAN IP (for example `192.168.1.53`).
-  - Router setting: `Primary DNS = 192.168.1.53`.
-- Option B: `NodePort + server IP`.
-  - Simpler, but less clean and more port-dependent.
-  - Router setting: `DNS = server IP` (for example `192.168.1.10`) with port `53`.
-
-Recommendation: for a cleaner long-term setup, choose MetalLB.
+### 3.3 App Hostnames
+- Every app is `<app>.omerlevy03.com`. A wildcard tunnel route and a proxied wildcard DNS record send all
+  names to Traefik.
+- The `app-networking` chart creates the ingress host for chart-managed apps; other apps set it in their own
+  ingress.
+- Cloudflare Access apps must use the **Public hostname** destination type. A more specific hostname wins over
+  the wildcard.
 
 ### 3.4 TLS Strategy (Important Decision)
 If all public traffic goes through Cloudflare Tunnel, TLS often terminates at Cloudflare.
@@ -106,12 +104,15 @@ You can choose:
 Rule: no direct server exposure and no port forwarding.
 
 ### 4.2 Admin Access
-`Admin device -> Tailscale -> SSH / k8s API / ArgoCD / Grafana`
+`Admin browser -> Cloudflare Access login -> Cloudflare Tunnel -> Traefik -> ArgoCD / Grafana / Traefik`  
+`Admin shell -> Tailscale -> SSH / k8s API`
 
-Rule: admin endpoints are not exposed through Cloudflare.
+Rule: admin UIs are never on a bypass policy.
 
-### 4.3 Network-Wide DNS Ad Blocking
-`LAN device -> Router DNS -> AdGuard Home -> Upstream DNS (Cloudflare/Quad9/Unbound)`
+### 4.3 Home Network DNS
+`LAN device -> Router -> ISP DNS`
+
+No homelab component is in this path.
 
 ---
 
@@ -121,8 +122,6 @@ Recommended namespace structure:
 
 - `infra`
   - ArgoCD, cert-manager, traefik, sealed-secrets/sops, metalLB, cloudflared
-- `dns`
-  - AdGuard Home
 - `apps`
   - nextcloud, immich, vaultwarden, minio, jellyfin, *arr stack, navidrome
 - `obs`
@@ -222,7 +221,6 @@ infra-terraform/
 
   modules/
     k8s-ns/
-    helm-adguard/
     helm-metallb/
     helm-cloudflared/
     helm-argocd/
@@ -241,8 +239,6 @@ homelab-gitops/
     jellyfin/
     ...
   infra/
-    dns/
-      adguard/
     obs/
       grafana/
       prometheus/
@@ -255,39 +251,27 @@ homelab-gitops/
 
 ## 11) Components: Roles and Base Config
 
-### 11.1 AdGuard Home
-- Deployment/StatefulSet + PVC.
-- Service:
-  - `UDP/TCP 53`
-  - UI on `3000/80` (depends on chart)
-- Upstream DNS:
-  - `https://1.1.1.1/dns-query`
-  - `https://9.9.9.9/dns-query`
-
-### 11.2 MetalLB (If Used)
+### 11.1 MetalLB (If Used)
 - AddressPool from a free LAN range.
-- Assign a fixed IP to the AdGuard Service.
 
-### 11.3 Cloudflared
+### 11.2 Cloudflared
 Tunnel with ingress rules:
-- `nextcloud.yourdomain.com -> internal service`
-- `immich.yourdomain.com -> internal service`
+- `*.omerlevy03.com -> Traefik` (wildcard, protected by Cloudflare Access)
+- extra exact routes only where needed (for example `studionsl.com`)
 
-### 11.4 Traefik
+### 11.3 Traefik
 - Ingress routes for services.
 - If end-to-end TLS:
   - `cert-manager` with Cloudflare `DNS-01` challenge.
 
 ---
 
-## 12) Router Integration (Critical)
+## 12) Router Integration
 
 On the router:
-- DHCP provides DNS to clients:
-  - Primary DNS: AdGuard IP (MetalLB or server IP).
-  - Secondary DNS: ideally empty or same IP (to avoid bypassing filtering).
-- Optional:
-  - "Force DNS" feature (if the router can block clients from using custom DNS).
+- DHCP hands out the router's default (ISP) DNS. No custom DNS server.
+- DHCP reservations for the server and the Linux PC, so their LAN IPs stay fixed.
+- No port forwarding.
 
 ---
 
@@ -298,18 +282,16 @@ On the router:
 - Upgrade path:
   - 3-node k3s.
   - Dedicated storage host for TrueNAS (or replicated NAS target).
-  - 2nd DNS fallback (for example another AdGuard instance or Unbound on router).
 
 ---
 
 ## 14) Failure Modes and Recovery
 
-### DNS Down
-- Symptom: whole house appears to lose internet.
+### Cloudflare Outage
+- Symptom: all web UIs on `omerlevy03.com` are unreachable. The home network itself keeps working.
 - Mitigation:
-  - health checks + auto-restart.
-  - keep an emergency manual DNS option for quick router switch.
-  - snapshots and fast restore.
+  - SSH and the k8s API over Tailscale still work.
+  - Vaultwarden stays reachable on its `*.ts.net` URL.
 
 ### Disk/Storage
 - Scheduled TrueNAS snapshots.
@@ -329,28 +311,25 @@ On the router:
 
 ### Phase 1: Cluster Bootstrap
 - [ ] Install single-node k3s.
-- [ ] Create namespaces: `infra`, `dns`, `apps`, `obs`.
+- [ ] Create namespaces: `infra`, `apps`, `obs`.
 - [ ] Install/confirm Traefik ingress (if customization is needed).
 - [ ] Install ArgoCD in `infra`.
 - [ ] Provision TrueNAS datasets and export method (NFS or iSCSI) for k3s.
 
 Validation:
 - [ ] `kubectl get nodes` is healthy.
-- [ ] `kubectl get ns` includes all four namespaces.
-- [ ] ArgoCD admin access is only through Tailscale.
+- [ ] `kubectl get ns` includes all three namespaces.
+- [ ] ArgoCD admin access is only through Cloudflare Access.
 
-### Phase 2: DNS Layer (Critical)
-- [ ] Deploy AdGuard Home (`dns` namespace) with PVC.
-- [ ] Decide and implement:
-  - [ ] MetalLB + fixed LoadBalancer IP.
-  - [ ] or NodePort on fixed server IP.
-- [ ] Update DHCP/router: Primary DNS = AdGuard.
-- [ ] Configure secure upstream DNS (DoH/DoT as needed).
-- [ ] Ensure AdGuard PVCs are backed by TrueNAS-provided storage.
+### Phase 2: Private Access (Cloudflare Access)
+- [x] Enable One-time PIN login in Cloudflare Zero Trust.
+- [x] Create `homelab-private` (Public hostname `*.omerlevy03.com`, Allow your email).
+- [x] Create `public-bypass` for the hosts that must stay public (`www`, `jellyfin`).
+- [x] Router back on default (ISP) DNS; AdGuard Home and `*.home.arpa` removed.
 
 Validation:
-- [ ] Clients receive AdGuard DNS from DHCP.
-- [ ] Blocking works (known ad domain is blocked).
+- [x] Admin hosts redirect to the Access login; bypass hosts open directly.
+- [x] No LAN client depends on the server for DNS.
 - [ ] DNS is not internet-exposed (external scan on port 53 is closed).
 
 ### Phase 3: Public Access via Cloudflare Tunnel
@@ -374,11 +353,11 @@ Validation:
 
 ### Phase 5: Observability + Recovery
 - [ ] Deploy Prometheus + Grafana + Uptime Kuma.
-- [ ] Configure health checks for DNS and ingress.
+- [ ] Configure health checks for the tunnel and ingress.
 - [ ] Schedule TrueNAS snapshots.
 - [ ] Run a small restore test (mini game day).
 
 Validation:
 - [ ] Basic dashboard is available to admin users.
-- [ ] Alert triggers on AdGuard/Ingress failure.
+- [ ] Alert triggers on Tunnel/Ingress failure.
 - [ ] Restore test demonstrates acceptable RTO.

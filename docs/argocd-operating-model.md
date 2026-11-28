@@ -40,7 +40,6 @@ Each child `Application` owns one workload or infra component.
 
 Examples:
 - infra children:
-  - `adguard`
   - `cloudflared`
   - `traefik-dashboard`
 - observability/shared-service children:
@@ -85,7 +84,6 @@ gitops/clusters/prod/
 gitops/infra/
   argocd/
   cloudflared/
-  dns/adguard/
   traefik-dashboard/
 
 gitops/apps/
@@ -108,7 +106,6 @@ Current sync-wave model:
   - root/bootstrap layer
 - wave `1`
   - infra dependencies
-  - `adguard`
   - `cloudflared`
   - `traefik-dashboard`
 - wave `2`
