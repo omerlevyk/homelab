@@ -23,12 +23,15 @@ Status rule: check the box only when the validation line under that task is true
   Validation: logging in to a private `*.omerlevy03.com` host needs a second factor (for example GitHub or
   Google login with 2FA), and the `public-bypass` hosts still open directly.
 
+- [x] Set up obs (Prometheus and Grafana).
+  Done 2026-11-29: `ServerSideApply=true` fixed the CRD sync error; cloudflared metrics added (`0920b59`).
+  Validation: Argo CD `kube-prometheus-stack` is Synced/Healthy; all Prometheus targets are UP (`up == 0`
+  returns nothing), including `podMonitor/infra/cloudflared/0`; the Grafana Prometheus data source test
+  passes; the Cluster, Node Exporter and cloudflared dashboards show data; Grafana settings survive a pod restart.
+
 - [ ] Setup Notification server: ( in `Uptime Kuma` and `Overseerr` and other obs).
   Validation: a new request and an approval each send a Telegram message; the bot token is stored only in
   Overseerr settings, not in git.
-
-- [ ] Set up obs.
-  grafana and promethus
 
 - [ ] Set up `Tdarr`.
   Validation: the media libraries are added, transcode plugins are configured, and one test file is
@@ -38,7 +41,6 @@ Status rule: check the box only when the validation line under that task is true
   Validation: one clear layout for app manifests (`gitops/apps` vs `gitops/app-deployments` vs the
   `app-networking` chart), stale docs are archived or removed, and `docs/README.md` indexes every doc.
 
-- [ ] backstage
 
 ---
 
