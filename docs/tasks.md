@@ -15,16 +15,17 @@ Status rule: check the box only when the validation line under that task is true
   Validation: no manifests, catalog entries (`appset.yaml`, `app-deployments.yaml`, `apps-values.yaml`) or
   Homepage cards remain; their Argo CD apps, PVCs and PVs are gone; `grep -rn home.arpa gitops/` has no hits.
 
-- [ ] Add MFA to Cloudflare Access (`homelab-private`).
+- [x] Set up `Uptime Kuma`.
+  Validation: the app is enabled in `appset.yaml`, every running app has a monitor.
+
+- [x] Add MFA to Cloudflare Access (`homelab-private`).
+  Done 2026-11-29: GitHub login (account 2FA) is the only login method; `allow-omer` requires Login Methods = GitHub.
   Validation: logging in to a private `*.omerlevy03.com` host needs a second factor (for example GitHub or
   Google login with 2FA), and the `public-bypass` hosts still open directly.
 
 - [ ] Setup Notification server: ( in `Uptime Kuma` and `Overseerr` and other obs).
   Validation: a new request and an approval each send a Telegram message; the bot token is stored only in
   Overseerr settings, not in git.
-
-- [x] Set up `Uptime Kuma`.
-  Validation: the app is enabled in `appset.yaml`, every running app has a monitor.
 
 - [ ] Set up obs.
   grafana and promethus
