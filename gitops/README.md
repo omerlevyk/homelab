@@ -154,8 +154,11 @@ gitops/
 │   │   ├── kustomization.yaml
 │   │   ├── pvc-config.yaml
 │   │   └── svc.yaml
-│   ├── landingpage/
-│   ├── landingpage-public/
+│   ├── landingpage/                 # merged: landingpage/ + landingpage-public/
+│   │   ├── deploy.yaml
+│   │   ├── ingress.yaml             # studionsl.com + www.studionsl.com
+│   │   ├── kustomization.yaml
+│   │   └── svc.yaml
 │   ├── lidarr/
 │   │   ├── deploy.yaml
 │   │   ├── ingress.yaml
