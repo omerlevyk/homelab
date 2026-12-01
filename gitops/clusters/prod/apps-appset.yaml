@@ -9,18 +9,45 @@ spec:
   syncPolicy:
     preserveResourcesOnDeletion: true
   generators:
-    # Kustomize apps: every folder without a Chart.yaml.
-    - git:
-        repoURL: https://gitlab.com/omerlevyk/homelab.git
-        revision: main
-        directories:
-          - path: gitops/homelab-apps/*
-          # Not deployed. Remove this entry to deploy it.
-          - path: gitops/homelab-apps/vaultwarden
-            exclude: true
-          # Helm apps (have a Chart.yaml): rendered by the generator below.
-          - path: gitops/homelab-apps/bazarr
-            exclude: true
+    # Kustomize apps: every folder without a Chart.yaml. The matrix adds the keys of
+    # global-values.yaml (as .global.*) so shared settings are patched into each app.
+    - matrix:
+        generators:
+          - git:
+              repoURL: https://gitlab.com/omerlevyk/homelab.git
+              revision: main
+              directories:
+                - path: gitops/homelab-apps/*
+                # Not deployed. Remove this entry to deploy it.
+                - path: gitops/homelab-apps/vaultwarden
+                  exclude: true
+                # Helm apps (have a Chart.yaml): rendered by the generator below.
+                - path: gitops/homelab-apps/bazarr
+                  exclude: true
+          - git:
+              repoURL: https://gitlab.com/omerlevyk/homelab.git
+              revision: main
+              # Keeps this file's path params (.values.path.*) apart from the app's (.path.*).
+              pathParamPrefix: values
+              files:
+                - path: gitops/values/global-values.yaml
+      template:
+        metadata: {}
+        spec:
+          project: default
+          destination: {}
+          source:
+            repoURL: https://gitlab.com/omerlevyk/homelab.git
+            targetRevision: main
+            path: '{{ .path.path }}'
+            kustomize:
+              patches:
+                - target:
+                    kind: Deployment
+                  patch: |-
+                    - op: add
+                      path: /spec/revisionHistoryLimit
+                      value: {{ .global.revisionHistoryLimit }}
     # Helm apps: every folder with a Chart.yaml, rendered with the shared values files.
     - git:
         repoURL: https://gitlab.com/omerlevyk/homelab.git

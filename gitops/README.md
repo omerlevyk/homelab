@@ -132,8 +132,9 @@ homelab-root -> clusters/prod/
   generator in `apps-appset.yaml` renders it with `values/global-values.yaml` then
   `values/apps-values.yaml`; the chart's own `values.yaml` holds only app-specific values. Images
   live in `apps-values.yaml` under `apps.<app>.containers.<container>` (all apps are listed; Kustomize
-  apps still use the image in their `deploy.yaml`, keep both in sync). Kustomize Deployments hardcode
-  `revisionHistoryLimit: 3` to match `global.revisionHistoryLimit`. Also add
+  apps still use the image in their `deploy.yaml`, keep both in sync). Kustomize apps get
+  `global.revisionHistoryLimit` too: both ApplicationSets read `values/global-values.yaml` with a git
+  files generator (matrix) and add it as a `kustomize.patches` entry on every Deployment. Also add
   the folder as an `exclude` in the first (Kustomize) generator, or the app is generated twice.
   Keep the Deployment selector (`app: <name>`) and PVC names/specs unchanged when converting an app.
 - Disabling an app: add an `exclude` entry to the directory generator in `apps-appset.yaml`.

@@ -3,5 +3,6 @@ global:
   domain: omerlevy03.com
   timezone: Asia/Jerusalem
   ingressClassName: traefik
-  # Old ReplicaSets kept per Deployment. Kustomize apps hardcode the same value in deploy.yaml.
+  # Old ReplicaSets kept per Deployment. Helm apps read it directly; Kustomize apps get it
+  # as a kustomize patch from apps-appset.yaml / infra-appset.yaml.
   revisionHistoryLimit: 3

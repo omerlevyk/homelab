@@ -9,13 +9,22 @@ spec:
   syncPolicy:
     preserveResourcesOnDeletion: true
   generators:
-    - list:
-        elements:
-          # kube-prometheus-stack and prometheus-operator-crds are owned by homelab-root.
-          - { name: cloudflared,       namespace: infra }
-          - { name: traefik-dashboard, namespace: kube-system }
-          - { name: uptime-kuma,       namespace: apps }
-          - { name: autokuma,          namespace: apps }
+    # The matrix adds the keys of global-values.yaml (as .global.*) to every element.
+    - matrix:
+        generators:
+          - list:
+              elements:
+                # kube-prometheus-stack and prometheus-operator-crds are owned by homelab-root.
+                - { name: cloudflared,       namespace: infra }
+                - { name: traefik-dashboard, namespace: kube-system }
+                - { name: uptime-kuma,       namespace: apps }
+                - { name: autokuma,          namespace: apps }
+          - git:
+              repoURL: https://gitlab.com/omerlevyk/homelab.git
+              revision: main
+              pathParamPrefix: values
+              files:
+                - path: gitops/values/global-values.yaml
   template:
     metadata:
       name: '{{ .name }}'
@@ -29,6 +38,14 @@ spec:
         repoURL: https://gitlab.com/omerlevyk/homelab.git
         targetRevision: main
         path: 'gitops/homelab-infra/{{ .name }}'
+        kustomize:
+          patches:
+            - target:
+                kind: Deployment
+              patch: |-
+                - op: add
+                  path: /spec/revisionHistoryLimit
+                  value: {{ .global.revisionHistoryLimit }}
       syncPolicy:
         automated:
           prune: true
