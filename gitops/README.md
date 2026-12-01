@@ -127,17 +127,19 @@ homelab-root -> clusters/prod/
                           autokuma          -> apps
 ```
 
-- Adding an app: create `homelab-apps/<name>/` with a `kustomization.yaml`. No catalog edit.
-- Helm apps: a folder with `Chart.yaml`, `values.yaml` and `templates/` (see `bazarr`). The second
+- Adding an app: create `homelab-apps/<name>/` with a `kustomization.yaml` and add `apps.<name>` with
+  `enabled: true` to `values/apps-values.yaml` (that map is the app catalog of `apps-appset.yaml`).
+- Helm apps: a folder with `Chart.yaml`, `values.yaml` and `templates/` (see `bazarr`), marked
+  `helm: true` in `apps-values.yaml`. The second
   generator in `apps-appset.yaml` renders it with `values/global-values.yaml` then
   `values/apps-values.yaml`; the chart's own `values.yaml` holds only app-specific values. Images
   live in `apps-values.yaml` under `apps.<app>.containers.<container>` (all apps are listed; Kustomize
   apps still use the image in their `deploy.yaml`, keep both in sync). Kustomize apps get
   `global.revisionHistoryLimit` too: both ApplicationSets read `values/global-values.yaml` with a git
-  files generator (matrix) and add it as a `kustomize.patches` entry on every Deployment. Also add
-  the folder as an `exclude` in the first (Kustomize) generator, or the app is generated twice.
+  files generator (matrix) and add it as a `kustomize.patches` entry on every Deployment.
   Keep the Deployment selector (`app: <name>`) and PVC names/specs unchanged when converting an app.
-- Disabling an app: add an `exclude` entry to the directory generator in `apps-appset.yaml`.
+- Disabling an app: set `enabled: false` in `apps-values.yaml`. The Application is deleted, but its
+  workloads and PVCs keep running (`preserveResourcesOnDeletion: true`); scale or delete them by hand.
 - Adding infra: create `homelab-infra/<name>/` and add a `{ name, namespace }` entry to `infra-appset.yaml`.
 
 ## Migration history

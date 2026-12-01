@@ -7,21 +7,29 @@ linuxserver:
 media:
   claimName: media-pvc
 
-# Container images per app: apps.<app>.containers.<container name>.{repository,tag}.
+# The app catalog: apps-appset.yaml creates one Application per apps.<app> (folder
+# gitops/homelab-apps/<app>). enabled: false turns an app off (its Application is
+# deleted; workloads/PVCs stay because of preserveResourcesOnDeletion). helm: true =
+# Helm chart folder, otherwise Kustomize.
+# Container images: apps.<app>.containers.<container name>.{repository,tag}.
 # Only Helm apps (folders with a Chart.yaml) read this; Kustomize apps still set the
 # image in their deploy.yaml, so keep both in sync until each app is converted.
 apps:
   bazarr:
+    enabled: true
+    helm: true
     containers:
       bazarr:
         repository: lscr.io/linuxserver/bazarr
         tag: latest
   cv:
+    enabled: true
     containers:
       cv:
         repository: docker.io/nginxinc/nginx-unprivileged
         tag: 1.27-alpine
   home-assistant:
+    enabled: true
     containers:
       bootstrap-config:
         repository: busybox
@@ -30,31 +38,40 @@ apps:
         repository: ghcr.io/home-assistant/home-assistant
         tag: stable
   homepage:
+    enabled: true
     containers:
       homepage:
         repository: ghcr.io/gethomepage/homepage
         tag: latest
   jellyfin:
+    enabled: true
     containers:
       jellyfin:
         repository: jellyfin/jellyfin
         tag: latest
   landingpage:
+    enabled: true
     containers:
       landingpage:
         repository: docker.io/omerlevyk/landingpage
         tag: "3.2"
   lidarr:
+    enabled: true
     containers:
       lidarr:
         repository: lscr.io/linuxserver/lidarr
         tag: latest
+  # Owns media-pvc (shared by the media apps); no containers.
+  media-storage:
+    enabled: true
   ollama:
+    enabled: true
     containers:
       ollama:
         repository: ollama/ollama
         tag: 0.12.6
   overseerr:
+    enabled: true
     containers:
       init-permissions:
         repository: busybox
@@ -63,31 +80,37 @@ apps:
         repository: ghcr.io/seerr-team/seerr
         tag: latest
   prowlarr:
+    enabled: true
     containers:
       prowlarr:
         repository: lscr.io/linuxserver/prowlarr
         tag: latest
   qbittorrent:
+    enabled: true
     containers:
       qbittorrent:
         repository: lscr.io/linuxserver/qbittorrent
         tag: latest
   radarr:
+    enabled: true
     containers:
       radarr:
         repository: lscr.io/linuxserver/radarr
         tag: latest
   sonarr:
+    enabled: true
     containers:
       sonarr:
         repository: lscr.io/linuxserver/sonarr
         tag: latest
   tdarr:
+    enabled: true
     containers:
       tdarr:
         repository: ghcr.io/haveagitgat/tdarr
         tag: latest
-  vaultwarden:  # not deployed (excluded in apps-appset.yaml)
+  vaultwarden:
+    enabled: false
     containers:
       vaultwarden:
         repository: vaultwarden/server

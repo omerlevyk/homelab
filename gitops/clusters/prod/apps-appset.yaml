@@ -8,29 +8,35 @@ spec:
   goTemplateOptions: ["missingkey=error"]
   syncPolicy:
     preserveResourcesOnDeletion: true
+  # The app list is apps.<name> in gitops/values/apps-values.yaml: enabled: false turns an app
+  # off (default true), helm: true marks a Helm chart folder (default: Kustomize).
+  # A git files generator reads the values file(s); a list built from .apps then gives one
+  # .name per app.
   generators:
-    # Kustomize apps: every folder without a Chart.yaml. The matrix adds the keys of
-    # global-values.yaml (as .global.*) so shared settings are patched into each app.
+    # Kustomize apps. global-values.yaml adds .global.* for the patches below.
     - matrix:
         generators:
-          - git:
-              repoURL: https://gitlab.com/omerlevyk/homelab.git
-              revision: main
-              directories:
-                - path: gitops/homelab-apps/*
-                # Not deployed. Remove this entry to deploy it.
-                - path: gitops/homelab-apps/vaultwarden
-                  exclude: true
-                # Helm apps (have a Chart.yaml): rendered by the generator below.
-                - path: gitops/homelab-apps/bazarr
-                  exclude: true
-          - git:
-              repoURL: https://gitlab.com/omerlevyk/homelab.git
-              revision: main
-              # Keeps this file's path params (.values.path.*) apart from the app's (.path.*).
-              pathParamPrefix: values
-              files:
-                - path: gitops/values/global-values.yaml
+          - matrix:
+              generators:
+                - git:
+                    repoURL: https://gitlab.com/omerlevyk/homelab.git
+                    revision: main
+                    pathParamPrefix: globalValues
+                    files:
+                      - path: gitops/values/global-values.yaml
+                - git:
+                    repoURL: https://gitlab.com/omerlevyk/homelab.git
+                    revision: main
+                    pathParamPrefix: appsValues
+                    files:
+                      - path: gitops/values/apps-values.yaml
+          - list:
+              elementsYaml: |
+                {{- range $name, $app := .apps }}
+                {{- if and (dig "enabled" true $app) (not (dig "helm" false $app)) }}
+                - name: {{ $name }}
+                {{- end }}
+                {{- end }}
       template:
         metadata: {}
         spec:
@@ -39,7 +45,7 @@ spec:
           source:
             repoURL: https://gitlab.com/omerlevyk/homelab.git
             targetRevision: main
-            path: '{{ .path.path }}'
+            path: 'gitops/homelab-apps/{{ .name }}'
             kustomize:
               patches:
                 - target:
@@ -48,12 +54,22 @@ spec:
                     - op: add
                       path: /spec/revisionHistoryLimit
                       value: {{ .global.revisionHistoryLimit }}
-    # Helm apps: every folder with a Chart.yaml, rendered with the shared values files.
-    - git:
-        repoURL: https://gitlab.com/omerlevyk/homelab.git
-        revision: main
-        files:
-          - path: gitops/homelab-apps/*/Chart.yaml
+    # Helm apps (helm: true). Helm reads the shared values files itself (valueFiles below).
+    - matrix:
+        generators:
+          - git:
+              repoURL: https://gitlab.com/omerlevyk/homelab.git
+              revision: main
+              pathParamPrefix: appsValues
+              files:
+                - path: gitops/values/apps-values.yaml
+          - list:
+              elementsYaml: |
+                {{- range $name, $app := .apps }}
+                {{- if and (dig "enabled" true $app) (dig "helm" false $app) }}
+                - name: {{ $name }}
+                {{- end }}
+                {{- end }}
       template:
         metadata: {}
         spec:
@@ -62,14 +78,14 @@ spec:
           source:
             repoURL: https://gitlab.com/omerlevyk/homelab.git
             targetRevision: main
-            path: '{{ .path.path }}'
+            path: 'gitops/homelab-apps/{{ .name }}'
             helm:
               valueFiles:
                 - ../../values/global-values.yaml
                 - ../../values/apps-values.yaml
   template:
     metadata:
-      name: '{{ .path.basename }}'
+      name: '{{ .name }}'
       namespace: infra
     spec:
       project: default
@@ -79,7 +95,7 @@ spec:
       source:
         repoURL: https://gitlab.com/omerlevyk/homelab.git
         targetRevision: main
-        path: '{{ .path.path }}'
+        path: 'gitops/homelab-apps/{{ .name }}'
       syncPolicy:
         automated:
           prune: true

@@ -28,12 +28,12 @@ ownership, and call out availability or data risks.
 - Add each new file to its owning `kustomization.yaml`. Do not place ordinary
   application resources directly in `gitops/clusters/prod/kustomization.yaml`.
 - A new app is a `gitops/homelab-apps/<name>/` folder with a `kustomization.yaml`
-  (namespace `apps`); `apps-appset.yaml` picks it up with no catalog edit. To
-  keep a folder undeployed, add an `exclude` entry to that generator.
+  (namespace `apps`) plus an `apps.<name>` entry with `enabled: true` in
+  `gitops/values/apps-values.yaml`, which is the app catalog of `apps-appset.yaml`.
+  To keep an app undeployed, set `enabled: false` (its workloads are not deleted).
   A Helm-based app (see `gitops/homelab-apps/bazarr`) has `Chart.yaml`, `values.yaml` and
-  `templates/`; shared values live in `gitops/values/global-values.yaml` and
-  `gitops/values/apps-values.yaml`, and the folder must also be excluded from the
-  Kustomize generator in `apps-appset.yaml`.
+  `templates/` and `helm: true` in its catalog entry; shared values live in
+  `gitops/values/global-values.yaml` and `gitops/values/apps-values.yaml`.
   A new infra component is a `gitops/homelab-infra/<name>/` folder plus a
   `{ name, namespace }` entry in `gitops/clusters/prod/infra-appset.yaml`.
 - Keep namespaces explicit where nearby manifests do. Cluster-scoped resources

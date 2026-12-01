@@ -63,7 +63,7 @@ Examples:
   - `overseerr`
   - `tdarr`
   - `home-assistant`
-  - `vaultwarden` is excluded in the generator (not deployed)
+  - `vaultwarden` has `enabled: false` in `gitops/values/apps-values.yaml` (not deployed)
 
 Each child app owns:
 - sync state
@@ -98,7 +98,8 @@ gitops/homelab-infra/
 ```
 
 Rule:
-- add new apps as a `gitops/homelab-apps/<name>/` folder; `homelab-apps` creates the child app
+- add new apps as a `gitops/homelab-apps/<name>/` folder plus an `apps.<name>` entry in
+  `gitops/values/apps-values.yaml`; `homelab-apps` creates the child app
 - add new infra as a `gitops/homelab-infra/<name>/` folder plus an entry in `infra-appset.yaml`
 - do not add normal app workload directories directly back into `gitops/clusters/prod/kustomization.yaml`
 
@@ -146,9 +147,10 @@ Use child applications when:
 ## Change Workflow
 
 When adding a new app:
-1. Create `gitops/homelab-apps/<name>/` with a `kustomization.yaml` (namespace `apps`).
-   For a Helm app, add `Chart.yaml`, `values.yaml` and `templates/` instead, and exclude the folder
-   from the Kustomize generator in `apps-appset.yaml` (the Helm generator adds the shared values files).
+1. Create `gitops/homelab-apps/<name>/` with a `kustomization.yaml` (namespace `apps`) and add
+   `apps.<name>: { enabled: true }` to `gitops/values/apps-values.yaml` (the app catalog).
+   For a Helm app, add `Chart.yaml`, `values.yaml` and `templates/` instead and set `helm: true`
+   in the catalog entry (the Helm generator adds the shared values files).
    For infra, create `gitops/homelab-infra/<name>/` and add `{ name, namespace }` to `infra-appset.yaml`.
 2. Commit and push; the ApplicationSet creates the child app (no root sync needed for apps).
 3. Verify the new child app becomes `Healthy` and `Synced`.
