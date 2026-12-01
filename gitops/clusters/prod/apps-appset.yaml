@@ -37,23 +37,24 @@ spec:
                 - name: {{ $name }}
                 {{- end }}
                 {{- end }}
-      template:
-        metadata: {}
-        spec:
-          project: default
-          destination: {}
-          source:
-            repoURL: https://gitlab.com/omerlevyk/homelab.git
-            targetRevision: main
-            path: 'gitops/homelab-apps/{{ .name }}'
-            kustomize:
-              patches:
-                - target:
-                    kind: Deployment
-                  patch: |-
-                    - op: add
-                      path: /spec/revisionHistoryLimit
-                      value: {{ .global.revisionHistoryLimit }}
+        # Must sit inside matrix: (matrix.template); a sibling template: is silently dropped.
+        template:
+          metadata: {}
+          spec:
+            project: default
+            destination: {}
+            source:
+              repoURL: https://gitlab.com/omerlevyk/homelab.git
+              targetRevision: main
+              path: 'gitops/homelab-apps/{{ .name }}'
+              kustomize:
+                patches:
+                  - target:
+                      kind: Deployment
+                    patch: |-
+                      - op: add
+                        path: /spec/revisionHistoryLimit
+                        value: {{ .global.revisionHistoryLimit }}
     # Helm apps (helm: true). Helm reads the shared values files itself (valueFiles below).
     - matrix:
         generators:
@@ -70,19 +71,19 @@ spec:
                 - name: {{ $name }}
                 {{- end }}
                 {{- end }}
-      template:
-        metadata: {}
-        spec:
-          project: default
-          destination: {}
-          source:
-            repoURL: https://gitlab.com/omerlevyk/homelab.git
-            targetRevision: main
-            path: 'gitops/homelab-apps/{{ .name }}'
-            helm:
-              valueFiles:
-                - ../../values/global-values.yaml
-                - ../../values/apps-values.yaml
+        template:
+          metadata: {}
+          spec:
+            project: default
+            destination: {}
+            source:
+              repoURL: https://gitlab.com/omerlevyk/homelab.git
+              targetRevision: main
+              path: 'gitops/homelab-apps/{{ .name }}'
+              helm:
+                valueFiles:
+                  - ../../values/global-values.yaml
+                  - ../../values/apps-values.yaml
   template:
     metadata:
       name: '{{ .name }}'
