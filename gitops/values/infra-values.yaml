@@ -1,1 +1,35 @@
-{}
+# The infra catalog: infra-appset.yaml creates one Application per infra.<name> (folder
+# gitops/homelab-infra/<name>), deployed to its namespace. enabled: false turns a component
+# off (its Application is deleted; workloads/PVCs stay because of preserveResourcesOnDeletion).
+# kube-prometheus-stack and prometheus-operator-crds are owned by homelab-root, not listed here.
+# Container images: infra.<name>.containers.<container name>.{repository,tag}. Not read by
+# the manifests yet (all Kustomize); keep them in sync with each deploy.yaml.
+infra:
+  autokuma:
+    enabled: true
+    namespace: apps
+    containers:
+      copy-monitors:
+        repository: busybox
+        tag: "1.36"
+      autokuma:
+        repository: ghcr.io/bigboot/autokuma
+        tag: uptime-kuma-v1-2.1.0-rc.2
+  cloudflared:
+    enabled: true
+    namespace: infra
+    containers:
+      cloudflared:
+        repository: cloudflare/cloudflared
+        tag: latest
+  # IngressRoute for the Traefik dashboard; no containers.
+  traefik-dashboard:
+    enabled: true
+    namespace: kube-system
+  uptime-kuma:
+    enabled: true
+    namespace: apps
+    containers:
+      uptime-kuma:
+        repository: louislam/uptime-kuma
+        tag: "1"

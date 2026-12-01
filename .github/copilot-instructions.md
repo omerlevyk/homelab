@@ -12,8 +12,9 @@ ownership, and call out availability or data risks.
 - `gitops/homelab-apps/<app>/` and `gitops/homelab-infra/<component>/` hold Kustomize-managed
   workloads (one folder per ArgoCD Application).
 - `gitops/clusters/prod/` is the root/bootstrap layer applied by `homelab-root`.
-  Its `apps-appset.yaml` (git directory generator on `gitops/homelab-apps/*`) and
-  `infra-appset.yaml` (list generator) define the application catalog; keep
+  Its `apps-appset.yaml` (app list from `gitops/values/apps-values.yaml`) and
+  `infra-appset.yaml` (component list from `gitops/values/infra-values.yaml`) define
+  the application catalog; keep
   the root thin. `gitops/clusters/argocd/` holds ArgoCD self-management.
 - `docs/` records architecture and operating decisions. Read
   `docs/argocd-operating-model.md` before changing ArgoCD ownership, catalog
@@ -35,7 +36,7 @@ ownership, and call out availability or data risks.
   `templates/` and `helm: true` in its catalog entry; shared values live in
   `gitops/values/global-values.yaml` and `gitops/values/apps-values.yaml`.
   A new infra component is a `gitops/homelab-infra/<name>/` folder plus a
-  `{ name, namespace }` entry in `gitops/clusters/prod/infra-appset.yaml`.
+  `{ enabled, namespace }` entry under `infra.<name>` in `gitops/values/infra-values.yaml`.
 - Keep namespaces explicit where nearby manifests do. Cluster-scoped resources
   must not receive a namespace.
 - New workloads should use an explicit image tag; do not silently alter an

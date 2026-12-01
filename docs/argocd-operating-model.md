@@ -32,7 +32,7 @@ It owns only:
 - shared bootstrap resources that must exist before normal child apps (`gitops/clusters/prod/namespaces.yaml`)
 - the two ApplicationSets that generate the child apps:
   - `homelab-apps` (`gitops/clusters/prod/apps-appset.yaml`): git directory generator, one app per `gitops/homelab-apps/<name>/`
-  - `homelab-infra` (`gitops/clusters/prod/infra-appset.yaml`): list generator, one app per listed `gitops/homelab-infra/<name>/`
+  - `homelab-infra` (`gitops/clusters/prod/infra-appset.yaml`): one app per `infra.<name>` in `gitops/values/infra-values.yaml` (`enabled`, `namespace`), path `gitops/homelab-infra/<name>/`
 - shared CRD/bootstrap layers that are intentionally managed at the root level:
   `gitops/homelab-infra/prometheus-operator-crds` and the `kube-prometheus-stack` Application in
   `gitops/homelab-infra/kube-prometheus-stack`
@@ -100,7 +100,7 @@ gitops/homelab-infra/
 Rule:
 - add new apps as a `gitops/homelab-apps/<name>/` folder plus an `apps.<name>` entry in
   `gitops/values/apps-values.yaml`; `homelab-apps` creates the child app
-- add new infra as a `gitops/homelab-infra/<name>/` folder plus an entry in `infra-appset.yaml`
+- add new infra as a `gitops/homelab-infra/<name>/` folder plus an `infra.<name>` entry in `gitops/values/infra-values.yaml`
 - do not add normal app workload directories directly back into `gitops/clusters/prod/kustomization.yaml`
 
 ## Sync Waves
@@ -151,7 +151,7 @@ When adding a new app:
    `apps.<name>: { enabled: true }` to `gitops/values/apps-values.yaml` (the app catalog).
    For a Helm app, add `Chart.yaml`, `values.yaml` and `templates/` instead and set `helm: true`
    in the catalog entry (the Helm generator adds the shared values files).
-   For infra, create `gitops/homelab-infra/<name>/` and add `{ name, namespace }` to `infra-appset.yaml`.
+   For infra, create `gitops/homelab-infra/<name>/` and add `infra.<name>: { enabled: true, namespace: <ns> }` to `gitops/values/infra-values.yaml`.
 2. Commit and push; the ApplicationSet creates the child app (no root sync needed for apps).
 3. Verify the new child app becomes `Healthy` and `Synced`.
 

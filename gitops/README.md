@@ -10,8 +10,8 @@ gitops/
 ├── README.md
 ├── clusters/                        # Root/bootstrap layer and ArgoCD
 │   ├── prod/                        # applied by homelab-root
-│   │   ├── apps-appset.yaml         # ApplicationSet: git directory generator on homelab-apps/*
-│   │   ├── infra-appset.yaml        # ApplicationSet: list generator (name + namespace)
+│   │   ├── apps-appset.yaml         # ApplicationSet: one app per apps.<name> in values/apps-values.yaml
+│   │   ├── infra-appset.yaml        # ApplicationSet: one app per infra.<name> in values/infra-values.yaml
 │   │   ├── kustomization.yaml
 │   │   └── namespaces.yaml
 │   └── argocd/                      # moved from infra/argocd/
@@ -105,7 +105,7 @@ gitops/
 │   └── uptime-kuma/                 # moved from apps/uptime-kuma/
 └── values/                          # Shared Helm values for chart-based apps
     ├── global-values.yaml           # global.domain, timezone, ingressClassName, revisionHistoryLimit
-    ├── infra-values.yaml            # (unused yet)
+    ├── infra-values.yaml            # infra catalog: infra.<name>.{enabled,namespace,containers}
     └── apps-values.yaml             # linuxserver PUID/PGID/UMASK, media.claimName, apps.<app>.containers images
 ```
 
@@ -140,7 +140,8 @@ homelab-root -> clusters/prod/
   Keep the Deployment selector (`app: <name>`) and PVC names/specs unchanged when converting an app.
 - Disabling an app: set `enabled: false` in `apps-values.yaml`. The Application is deleted, but its
   workloads and PVCs keep running (`preserveResourcesOnDeletion: true`); scale or delete them by hand.
-- Adding infra: create `homelab-infra/<name>/` and add a `{ name, namespace }` entry to `infra-appset.yaml`.
+- Adding infra: create `homelab-infra/<name>/` and add `infra.<name>` with `enabled: true` and its
+  `namespace` to `values/infra-values.yaml`. `enabled: false` turns it off (workloads stay, as for apps).
 
 ## Migration history
 

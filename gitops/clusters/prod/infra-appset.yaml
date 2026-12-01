@@ -8,23 +8,34 @@ spec:
   goTemplateOptions: ["missingkey=error"]
   syncPolicy:
     preserveResourcesOnDeletion: true
+  # The component list is infra.<name> in gitops/values/infra-values.yaml: enabled: false turns
+  # a component off (default true), namespace is its destination. global-values.yaml adds
+  # .global.* for the patches below; a list built from .infra gives one .name per component.
   generators:
-    # The matrix adds the keys of global-values.yaml (as .global.*) to every element.
     - matrix:
         generators:
+          - matrix:
+              generators:
+                - git:
+                    repoURL: https://gitlab.com/omerlevyk/homelab.git
+                    revision: main
+                    pathParamPrefix: globalValues
+                    files:
+                      - path: gitops/values/global-values.yaml
+                - git:
+                    repoURL: https://gitlab.com/omerlevyk/homelab.git
+                    revision: main
+                    pathParamPrefix: infraValues
+                    files:
+                      - path: gitops/values/infra-values.yaml
           - list:
-              elements:
-                # kube-prometheus-stack and prometheus-operator-crds are owned by homelab-root.
-                - { name: cloudflared,       namespace: infra }
-                - { name: traefik-dashboard, namespace: kube-system }
-                - { name: uptime-kuma,       namespace: apps }
-                - { name: autokuma,          namespace: apps }
-          - git:
-              repoURL: https://gitlab.com/omerlevyk/homelab.git
-              revision: main
-              pathParamPrefix: values
-              files:
-                - path: gitops/values/global-values.yaml
+              elementsYaml: |
+                {{- range $name, $c := .infra }}
+                {{- if dig "enabled" true $c }}
+                - name: {{ $name }}
+                  namespace: {{ $c.namespace }}
+                {{- end }}
+                {{- end }}
   template:
     metadata:
       name: '{{ .name }}'
