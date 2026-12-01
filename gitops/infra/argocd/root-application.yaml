@@ -12,7 +12,7 @@ spec:
     namespace: infra
   source:
     repoURL: https://gitlab.com/omerlevyk/homelab.git
-    targetRevision: main
+    targetRevision: new-layout
     path: gitops/clusters/prod
   syncPolicy:
     automated:

@@ -30,7 +30,7 @@ spec:
         server: https://kubernetes.default.svc
       source:
         repoURL: https://gitlab.com/omerlevyk/homelab.git
-        targetRevision: main
+        targetRevision: new-layout
         path: gitops/app-deployments
         directory:
           recurse: false
