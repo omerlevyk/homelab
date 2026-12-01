@@ -11,7 +11,7 @@ Status rule: check the box only when the validation line under that task is true
 - [x] Purge unused apps: `Karakeep`, `Syncthing`, `Gotify`, `iGotify`, `Emby`, `Anytype`.
   No backup needed. Revoke the Karakeep OpenAI key (it is in git history).
   Done 2026-11-28: repo purged (`c7a8c2b`), Argo CD removed Karakeep, `igotify-local-instance` deleted by hand.
-  Still open: revoke the Karakeep OpenAI key.
+  Still open: none (Karakeep OpenAI key revoked 2026-12-01).
   Validation: no manifests, catalog entries (`appset.yaml`, `app-deployments.yaml`, `apps-values.yaml`) or
   Homepage cards remain; their Argo CD apps, PVCs and PVs are gone; `grep -rn home.arpa gitops/` has no hits.
 
@@ -33,7 +33,7 @@ Status rule: check the box only when the validation line under that task is true
   Done 2026-12-01: one layout (`gitops/homelab-apps/<app>/`, `gitops/homelab-infra/<name>/`, ApplicationSets
   `homelab-apps` / `homelab-infra`), `app-deployments` and the `app-networking` chart removed, merged into
   `main` (`7082885`); see `gitops/README.md`. Stale doc links removed; `docs/README.md` indexes every doc.
-  Root app back on `main`, Phase 12 cleanup done. Still open: delete branch `new-layout`.
+  Root app back on `main`, Phase 12 cleanup done. Branch `new-layout` deleted 2026-12-01.
   Validation: one clear layout for app manifests (`gitops/apps` vs `gitops/app-deployments` vs the
   `app-networking` chart), stale docs are archived or removed, and `docs/README.md` indexes every doc.
 
