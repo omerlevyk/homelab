@@ -225,36 +225,46 @@ host). The `kubectl diff` in Phase 9 is the final check.
 
 ### Phase 0 - Preparation (no repo change)
 
-Keep all outputs in a backup folder outside the repo (`$mig` below).
+All commands are bash, run from the repo root. Keep all outputs in a backup folder outside the
+repo (`$MIG` below):
+
+```bash
+export MIG=~/homelab-migration-$(date +%F)
+mkdir -p "$MIG"
+```
 
 - [ ] Confirm the context: `kubectl config current-context` must print `homeserver`.
 - [ ] Record the live state:
 
-  ```powershell
-  kubectl -n infra get applications -o wide > "$mig\apps-before.txt"
-  kubectl -n infra get applicationsets > "$mig\appsets-before.txt"
-  kubectl -n infra get applications,applicationsets -o yaml > "$mig\argocd-objects-before.yaml"
-  kubectl -n apps get deploy,svc,ingress,pvc,cm -o wide > "$mig\apps-ns-before.txt"
-  kubectl get pv -o wide > "$mig\pv-before.txt"
-  kubectl -n apps get pods -o custom-columns=NAME:.metadata.name,RESTARTS:.status.containerStatuses[*].restartCount,START:.status.startTime > "$mig\pods-before.txt"
-  kubectl -n apps get pvc -o custom-columns=NAME:.metadata.name,CREATED:.metadata.creationTimestamp,VOLUME:.spec.volumeName > "$mig\pvc-before.txt"
+  ```bash
+  kubectl -n infra get applications -o wide > "$MIG/apps-before.txt"
+  kubectl -n infra get applicationsets > "$MIG/appsets-before.txt"
+  kubectl -n infra get applications,applicationsets -o yaml > "$MIG/argocd-objects-before.yaml"
+  kubectl -n apps get deploy,svc,ingress,pvc,cm -o wide > "$MIG/apps-ns-before.txt"
+  kubectl get pv -o wide > "$MIG/pv-before.txt"
+  kubectl -n apps get pods -o 'custom-columns=NAME:.metadata.name,RESTARTS:.status.containerStatuses[*].restartCount,START:.status.startTime' > "$MIG/pods-before.txt"
+  kubectl -n apps get pvc -o 'custom-columns=NAME:.metadata.name,CREATED:.metadata.creationTimestamp,VOLUME:.spec.volumeName' > "$MIG/pvc-before.txt"
   ```
 
 - [ ] Expect 23 Applications and 2 ApplicationSets (`prod-apps`, `app-deployments`).
 - [ ] Check finalizers. Every generated Application must have none:
 
-  ```powershell
-  kubectl -n infra get applications -o custom-columns=NAME:.metadata.name,FINALIZERS:.metadata.finalizers
+  ```bash
+  kubectl -n infra get applications -o 'custom-columns=NAME:.metadata.name,FINALIZERS:.metadata.finalizers'
   ```
 
   If any Application from `prod-apps`, `app-deployments` or `app-networking` shows
-  `resources-finalizer.argocd.argoproj.io`, stop and remove it first with a patch file
-  (`metadata.finalizers: []`); otherwise its resources would be deleted with it.
+  `resources-finalizer.argocd.argoproj.io`, stop and remove it first; otherwise its resources
+  would be deleted with it:
+
+  ```bash
+  kubectl -n infra patch application <name> --type merge -p '{"metadata":{"finalizers":[]}}'
+  ```
 - [ ] Record the ArgoCD version and the tracking method:
 
-  ```powershell
-  kubectl -n infra get deploy argocd-server -o jsonpath='{.spec.template.spec.containers[0].image}'
-  kubectl -n infra get cm argocd-cm -o jsonpath='{.data.application\.resourceTrackingMethod}'
+  ```bash
+  kubectl -n infra get deploy argocd-server -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'
+  kubectl -n infra get cm argocd-cm -o jsonpath='{.data.application\.resourceTrackingMethod}{"\n"}'
   ```
 
   Empty means the default (`label` before v3.0, `annotation` from v3.0). Both work for adoption
@@ -264,11 +274,10 @@ Keep all outputs in a backup folder outside the repo (`$mig` below).
 - [ ] Set every dynamic PV to `Retain` (live change, needs approval). Static `media-pv` is already
   `Retain`:
 
-  ```powershell
-  kubectl get pv -o custom-columns=NAME:.metadata.name,CLAIM:.spec.claimRef.name,POLICY:.spec.persistentVolumeReclaimPolicy
-  # for each PV with POLICY=Delete, using a patch file (PowerShell 5.1 breaks inline JSON):
-  # retain.yaml:  spec: { persistentVolumeReclaimPolicy: Retain }
-  kubectl patch pv <pv-name> --type merge --patch-file "$mig\retain.yaml"
+  ```bash
+  kubectl get pv -o 'custom-columns=NAME:.metadata.name,CLAIM:.spec.claimRef.name,POLICY:.spec.persistentVolumeReclaimPolicy'
+  # for each PV with POLICY=Delete:
+  kubectl patch pv <pv-name> --type merge -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'
   ```
 
   PVs are not in git, so this causes no drift.
@@ -278,8 +287,8 @@ Keep all outputs in a backup folder outside the repo (`$mig` below).
   `homeserver2`.
 - [ ] Make the reference render (requires `helm`):
 
-  ```powershell
-  helm template app-networking gitops/charts/app-networking -f gitops/values/apps-values.yaml --namespace apps > "$mig\app-networking-render.yaml"
+  ```bash
+  helm template app-networking gitops/charts/app-networking -f gitops/values/apps-values.yaml --namespace apps > "$MIG/app-networking-render.yaml"
   ```
 
   Expect 10 Services, 10 Ingresses and 10 PVCs.
@@ -310,9 +319,9 @@ Goal: if anything is pruned or deleted during the switch, the live objects stay.
 - [ ] Commit and push to `main`: `chore(gitops): protect live resources before layout migration`.
 - [ ] Verify after sync:
 
-  ```powershell
-  kubectl -n infra get applicationsets prod-apps app-deployments -o custom-columns=NAME:.metadata.name,PRESERVE:.spec.syncPolicy.preserveResourcesOnDeletion
-  kubectl -n apps get pvc,svc,ingress -o custom-columns=KIND:.kind,NAME:.metadata.name,OPTS:.metadata.annotations.argocd\.argoproj\.io/sync-options
+  ```bash
+  kubectl -n infra get applicationsets prod-apps app-deployments -o 'custom-columns=NAME:.metadata.name,PRESERVE:.spec.syncPolicy.preserveResourcesOnDeletion'
+  kubectl -n apps get pvc,svc,ingress -o 'custom-columns=KIND:.kind,NAME:.metadata.name,OPTS:.metadata.annotations.argocd\.argoproj\.io/sync-options'
   ```
 
   All Applications `Synced/Healthy`, no pod restarts.
@@ -459,7 +468,7 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
 
 - [ ] Moves:
 
-  ```powershell
+  ```bash
   git mv gitops/apps/autokuma gitops/infra/autokuma
   git mv gitops/apps/uptime-kuma gitops/infra/uptime-kuma
   git mv gitops/kube-system/traefik-dashboard gitops/infra/traefik-dashboard
@@ -467,7 +476,8 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
   git mv gitops/obs/prometheus-operator-crds gitops/infra/prometheus-operator-crds
   ```
 
-- [ ] Confirm `gitops/obs/` and `gitops/kube-system/` are gone (`Test-Path` = `False`).
+- [ ] Confirm `gitops/obs/` and `gitops/kube-system/` are gone (`test -e gitops/obs` and
+  `test -e gitops/kube-system` both fail).
 - [ ] `infra/autokuma` and `infra/uptime-kuma` keep `namespace: apps` in their
   `kustomization.yaml`; AutoKuma's in-cluster URLs (`*.apps/infra/obs.svc.cluster.local`) stay
   valid because no namespace changes.
@@ -481,7 +491,7 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
 
 - [ ] Moves:
 
-  ```powershell
+  ```bash
   git mv gitops/clusters/prod gitops/cluster/prod
   git mv gitops/infra/argocd gitops/cluster/argocd
   git rm gitops/cluster/prod/appset.yaml gitops/cluster/prod/app-deployments.yaml gitops/cluster/prod/app-networking.yaml
@@ -633,35 +643,36 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
 
 - [ ] Render everything:
 
-  ```powershell
-  Get-ChildItem gitops/apps, gitops/infra -Directory | ForEach-Object { "== $($_.Name)"; kubectl kustomize $_.FullName | Out-Null }
-  kubectl kustomize gitops/cluster/prod | Out-Null
-  kubectl kustomize gitops/cluster/argocd | Out-Null
+  ```bash
+  for d in gitops/apps/*/ gitops/infra/*/; do echo "== $d"; kubectl kustomize "$d" > /dev/null; done
+  kubectl kustomize gitops/cluster/prod > /dev/null
+  kubectl kustomize gitops/cluster/argocd > /dev/null
   ```
 
 - [ ] Stale references (only the README history may match):
 
-  ```powershell
-  Get-ChildItem -Recurse -File gitops, docs, .github, terraform -Include *.yaml, *.md, *.tf |
-    Select-String -Pattern 'clusters/prod|app-deployments|charts/app-networking|app-networking|gitops/obs|gitops/kube-system|landingpage-public|prod-apps|apps/autokuma|apps/uptime-kuma|infra/argocd|prod-values'
+  ```bash
+  grep -rnE --include='*.yaml' --include='*.md' --include='*.tf' \
+    'clusters/prod|app-deployments|charts/app-networking|app-networking|gitops/obs|gitops/kube-system|landingpage-public|prod-apps|apps/autokuma|apps/uptime-kuma|infra/argocd|prod-values' \
+    gitops docs .github terraform
   ```
 
 - [x] Revisions: every `targetRevision` / `revision:` is `new-layout`, except
   `kube-prometheus-stack` (`82.10.5`):
 
-  ```powershell
-  Get-ChildItem -Recurse -File gitops -Include *.yaml | Select-String -Pattern 'targetRevision:|revision:'
+  ```bash
+  grep -rnE --include='*.yaml' 'targetRevision:|revision:' gitops
   ```
 
-- [ ] Count: `(Get-ChildItem gitops/apps -Directory).Count` = 16 (15 deployed + vaultwarden).
+- [ ] Count: `ls -d gitops/apps/*/ | wc -l` = 16 (15 deployed + vaultwarden).
 - [ ] Compare against the reference render: for each of the 10 apps, the Service, Ingress and PVC
   in `kubectl kustomize gitops/apps/<app>` equal the Phase 1 render, except the `Prune=false`
   annotation is gone from Service and Ingress.
 - [ ] Live diff (server-side dry run, read-only):
 
-  ```powershell
-  Get-ChildItem gitops/apps -Directory | Where-Object Name -ne 'vaultwarden' | ForEach-Object { "== $($_.Name)"; kubectl diff -k $_.FullName }
-  'autokuma','uptime-kuma','cloudflared','traefik-dashboard' | ForEach-Object { "== $_"; kubectl diff -k "gitops/infra/$_" }
+  ```bash
+  for d in gitops/apps/*/; do [ "$(basename "$d")" = vaultwarden ] && continue; echo "== $d"; kubectl diff -k "$d"; done
+  for c in autokuma uptime-kuma cloudflared traefik-dashboard; do echo "== $c"; kubectl diff -k "gitops/infra/$c"; done
   ```
 
   Allowed diffs: ArgoCD tracking label/annotation, `kubectl.kubernetes.io/last-applied-configuration`,
@@ -672,16 +683,18 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
 ### Phase 10 - Live switch (needs approval)
 
 - [ ] Re-run the Phase 0 state commands into `*-pre-switch.txt`.
-- [ ] Create `$mig\root-to-branch.yaml`:
+- [ ] Create the patch file and patch the root app:
 
-  ```yaml
+  ```bash
+  cat > "$MIG/root-to-branch.yaml" <<'EOF'
   spec:
     source:
       targetRevision: new-layout
       path: gitops/cluster/prod
+  EOF
+  kubectl -n infra patch application homelab-root --type merge --patch-file "$MIG/root-to-branch.yaml"
   ```
 
-- [ ] Patch: `kubectl -n infra patch application homelab-root --type merge --patch-file "$mig\root-to-branch.yaml"`.
   Self-heal keeps it, because the branch's own `root-application.yaml` has the same values.
 - [ ] Watch: `kubectl -n infra get applications,applicationsets -w`.
 
@@ -703,9 +716,19 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
   - Prometheus targets (cloudflared PodMonitor) still up.
 - [ ] Soak 24 hours on the branch.
 
-**Rollback** (any time before Phase 11): create `$mig\root-to-main.yaml` with
-`targetRevision: main` and `path: gitops/clusters/prod`, then patch `homelab-root` with it.
-`main` (Phase 1) recreates `prod-apps`, `app-deployments` and `app-networking`, which adopt the
+**Rollback** (any time before Phase 11):
+
+```bash
+cat > "$MIG/rollback-to-main.yaml" <<'EOF'
+spec:
+  source:
+    targetRevision: main
+    path: gitops/clusters/prod
+EOF
+kubectl -n infra patch application homelab-root --type merge --patch-file "$MIG/rollback-to-main.yaml"
+```
+
+`main` recreates `prod-apps`, `app-deployments` and `app-networking`, which adopt the
 same resources; delete the then-orphaned `landingpage` Ingress by hand.
 
 ### Phase 11 - Merge and return to `main`
@@ -717,8 +740,19 @@ Order matters: `main` must hold the new layout before `homelab-root` reads it.
   `targetRevision` in `infra-appset.yaml`). Commit:
   `chore(gitops): point targetRevision back to main`. Do **not** push the branch yet (the live
   root still tracks it and would switch to `main` before the merge).
-- [ ] `git switch main; git merge --no-ff new-layout; git push origin main`.
-- [ ] Patch `homelab-root` with `$mig\root-to-main.yaml`, now using `path: gitops/cluster/prod`.
+- [ ] `git switch main && git merge --no-ff new-layout && git push origin main`.
+- [ ] Patch `homelab-root` back to `main` with the new path:
+
+  ```bash
+  cat > "$MIG/root-to-main.yaml" <<'EOF'
+  spec:
+    source:
+      targetRevision: main
+      path: gitops/cluster/prod
+  EOF
+  kubectl -n infra patch application homelab-root --type merge --patch-file "$MIG/root-to-main.yaml"
+  ```
+
 - [ ] Verify again: 21 Applications on `main`, `Synced/Healthy`, no restarts.
 - [ ] Delete the branch locally and on GitLab (needs approval).
 
@@ -727,8 +761,8 @@ Order matters: `main` must hold the new layout before `homelab-root` reads it.
 - [ ] Delete the orphan: `kubectl -n apps delete ingress landingpage-public`.
 - [ ] Look for other orphans (objects without ArgoCD tracking):
 
-  ```powershell
-  kubectl -n apps get deploy,svc,ingress,pvc,cm -o custom-columns=KIND:.kind,NAME:.metadata.name,INSTANCE:.metadata.labels.app\.kubernetes\.io/instance,TRACKING:.metadata.annotations.argocd\.argoproj\.io/tracking-id
+  ```bash
+  kubectl -n apps get deploy,svc,ingress,pvc,cm -o 'custom-columns=KIND:.kind,NAME:.metadata.name,INSTANCE:.metadata.labels.app\.kubernetes\.io/instance,TRACKING:.metadata.annotations.argocd\.argoproj\.io/tracking-id'
   ```
 
 - [ ] Optionally remove the migration-only `Prune=false,Delete=false` from `media-pvc`/`media-pv`
