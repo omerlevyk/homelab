@@ -6,8 +6,8 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   replicas: {{ .Values.replicas }}
-  revisionHistoryLimit: 3
-  # revisionHistoryLimit: {{ .Values.global.revisionHistoryLimit }}
+  # revisionHistoryLimit: 3
+  revisionHistoryLimit: {{ .Values.global.revisionHistoryLimit }}
   selector:
     matchLabels:
       app: {{ .Release.Name }}
