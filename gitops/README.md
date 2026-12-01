@@ -104,9 +104,9 @@ gitops/
 │   ├── traefik-dashboard/           # moved from kube-system/traefik-dashboard/
 │   └── uptime-kuma/                 # moved from apps/uptime-kuma/
 └── values/                          # Shared Helm values for chart-based apps
-    ├── global-values.yaml           # global.domain, global.timezone, global.ingressClassName
+    ├── global-values.yaml           # global.domain, timezone, ingressClassName, revisionHistoryLimit
     ├── infra-values.yaml            # (unused yet)
-    └── apps-values.yaml             # linuxserver PUID/PGID/UMASK, media.claimName
+    └── apps-values.yaml             # linuxserver PUID/PGID/UMASK, media.claimName, apps.<app>.containers images
 ```
 
 ### ArgoCD wiring
@@ -130,7 +130,10 @@ homelab-root -> clusters/prod/
 - Adding an app: create `homelab-apps/<name>/` with a `kustomization.yaml`. No catalog edit.
 - Helm apps: a folder with `Chart.yaml`, `values.yaml` and `templates/` (see `bazarr`). The second
   generator in `apps-appset.yaml` renders it with `values/global-values.yaml` then
-  `values/apps-values.yaml`; the chart's own `values.yaml` holds only app-specific values. Also add
+  `values/apps-values.yaml`; the chart's own `values.yaml` holds only app-specific values. Images
+  live in `apps-values.yaml` under `apps.<app>.containers.<container>` (all apps are listed; Kustomize
+  apps still use the image in their `deploy.yaml`, keep both in sync). Kustomize Deployments hardcode
+  `revisionHistoryLimit: 3` to match `global.revisionHistoryLimit`. Also add
   the folder as an `exclude` in the first (Kustomize) generator, or the app is generated twice.
   Keep the Deployment selector (`app: <name>`) and PVC names/specs unchanged when converting an app.
 - Disabling an app: add an `exclude` entry to the directory generator in `apps-appset.yaml`.

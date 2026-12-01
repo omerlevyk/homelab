@@ -6,3 +6,89 @@ linuxserver:
 
 media:
   claimName: media-pvc
+
+# Container images per app: apps.<app>.containers.<container name>.{repository,tag}.
+# Only Helm apps (folders with a Chart.yaml) read this; Kustomize apps still set the
+# image in their deploy.yaml, so keep both in sync until each app is converted.
+apps:
+  bazarr:
+    containers:
+      bazarr:
+        repository: lscr.io/linuxserver/bazarr
+        tag: latest
+  cv:
+    containers:
+      cv:
+        repository: docker.io/nginxinc/nginx-unprivileged
+        tag: 1.27-alpine
+  home-assistant:
+    containers:
+      bootstrap-config:
+        repository: busybox
+        tag: "1.36"
+      home-assistant:
+        repository: ghcr.io/home-assistant/home-assistant
+        tag: stable
+  homepage:
+    containers:
+      homepage:
+        repository: ghcr.io/gethomepage/homepage
+        tag: latest
+  jellyfin:
+    containers:
+      jellyfin:
+        repository: jellyfin/jellyfin
+        tag: latest
+  landingpage:
+    containers:
+      landingpage:
+        repository: docker.io/omerlevyk/landingpage
+        tag: "3.2"
+  lidarr:
+    containers:
+      lidarr:
+        repository: lscr.io/linuxserver/lidarr
+        tag: latest
+  ollama:
+    containers:
+      ollama:
+        repository: ollama/ollama
+        tag: 0.12.6
+  overseerr:
+    containers:
+      init-permissions:
+        repository: busybox
+        tag: "1.36"
+      overseerr:
+        repository: ghcr.io/seerr-team/seerr
+        tag: latest
+  prowlarr:
+    containers:
+      prowlarr:
+        repository: lscr.io/linuxserver/prowlarr
+        tag: latest
+  qbittorrent:
+    containers:
+      qbittorrent:
+        repository: lscr.io/linuxserver/qbittorrent
+        tag: latest
+  radarr:
+    containers:
+      radarr:
+        repository: lscr.io/linuxserver/radarr
+        tag: latest
+  sonarr:
+    containers:
+      sonarr:
+        repository: lscr.io/linuxserver/sonarr
+        tag: latest
+  tdarr:
+    containers:
+      tdarr:
+        repository: ghcr.io/haveagitgat/tdarr
+        tag: latest
+  vaultwarden:  # not deployed (excluded in apps-appset.yaml)
+    containers:
+      vaultwarden:
+        repository: vaultwarden/server
+        tag: latest

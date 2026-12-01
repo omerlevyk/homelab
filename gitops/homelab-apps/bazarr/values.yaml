@@ -2,10 +2,6 @@
 # and gitops/values/apps-values.yaml (passed by the homelab-apps ApplicationSet).
 replicas: 1
 
-image:
-  repository: lscr.io/linuxserver/bazarr
-  tag: latest
-
 port: 6767
 
 resources:

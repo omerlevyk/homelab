@@ -3,3 +3,5 @@ global:
   domain: omerlevy03.com
   timezone: Asia/Jerusalem
   ingressClassName: traefik
+  # Old ReplicaSets kept per Deployment. Kustomize apps hardcode the same value in deploy.yaml.
+  revisionHistoryLimit: 3

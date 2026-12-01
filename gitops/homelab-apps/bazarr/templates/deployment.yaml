@@ -1,3 +1,4 @@
+{{- $image := index .Values.apps .Release.Name "containers" .Release.Name }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -5,6 +6,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   replicas: {{ .Values.replicas }}
+  revisionHistoryLimit: {{ .Values.global.revisionHistoryLimit }}
   selector:
     matchLabels:
       app: {{ .Release.Name }}
@@ -16,7 +18,7 @@ spec:
     spec:
       containers:
         - name: {{ .Release.Name }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ $image.repository }}:{{ $image.tag }}"
           ports:
             - containerPort: {{ .Values.port }}
               protocol: TCP
