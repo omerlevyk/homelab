@@ -16,7 +16,7 @@ Status rule: check the box only when the validation line under that task is true
   Homepage cards remain; their Argo CD apps, PVCs and PVs are gone; `grep -rn home.arpa gitops/` has no hits.
 
 - [x] Set up `Uptime Kuma`.
-  Validation: the app is listed in `gitops/cluster/prod/infra-appset.yaml`, every running app has a monitor.
+  Validation: the app is listed in `gitops/clusters/prod/infra-appset.yaml`, every running app has a monitor.
 
 - [x] Add MFA to Cloudflare Access (`homelab-private`).
   Done 2026-11-29: GitHub login (account 2FA) is the only login method; `allow-omer` requires Login Methods = GitHub.

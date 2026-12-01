@@ -13,7 +13,7 @@ Build a complete, private-by-default media stack on k3s with GitOps, extending t
 - [x] Jellyfin is deployed in namespace `apps`.
 - [x] Jellyfin media PV is planned to move to `/data/media/` on `homeserver2`.
 - [x] Media library currently contains ~24 GB of videos.
-- [x] Cluster sync path includes `gitops/cluster/prod/kustomization.yaml`.
+- [x] Cluster sync path includes `gitops/clusters/prod/kustomization.yaml`.
 
 Validation: `kubectl -n apps get deploy jellyfin` is `Available`, and PVC/PV are `Bound`.
 
@@ -69,7 +69,7 @@ Validation: each media app mounts the same underlying media root with correct su
   - `gitops/apps/bazarr`
 Validation: each app folder has `kustomization.yaml`, `deploy.yaml`, `svc.yaml`, PVC/PV files as needed.
 
-- [x] Add new media apps to the catalog (`gitops/cluster/prod/apps-appset.yaml` picks up every `gitops/apps/<app>/`).
+- [x] Add new media apps to the catalog (`gitops/clusters/prod/apps-appset.yaml` picks up every `gitops/apps/<app>/`).
 Validation: ArgoCD `prod-root` sync includes all media app resources.
 
 - [x] Create secrets placeholders (no plaintext creds in repo).
@@ -200,7 +200,7 @@ Validation: each runbook is tested once in dry run.
 
 ## Phase 10: Tdarr
 - [x] Add `Tdarr` GitOps manifests with private-only access on `tdarr.home.arpa`.
-Validation: `Tdarr` resources exist under `gitops/apps/tdarr`, are picked up by `gitops/cluster/prod/apps-appset.yaml`, and expose only the internal hostname.
+Validation: `Tdarr` resources exist under `gitops/apps/tdarr`, are picked up by `gitops/clusters/prod/apps-appset.yaml`, and expose only the internal hostname.
 
 - [ ] Configure initial Tdarr library mappings and a safe first plugin stack.
 Validation: at least one test library scans successfully and a non-destructive health check or cleanup rule runs on a small sample set.

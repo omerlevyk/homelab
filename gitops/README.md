@@ -8,7 +8,7 @@ See [../docs/argocd-operating-model.md](../docs/argocd-operating-model.md) for o
 ```text
 gitops/
 ├── README.md
-├── cluster/                         # Root/bootstrap layer and ArgoCD
+├── clusters/                        # Root/bootstrap layer and ArgoCD
 │   ├── prod/                        # applied by homelab-root
 │   │   ├── apps-appset.yaml         # ApplicationSet: git directory generator on apps/*
 │   │   ├── infra-appset.yaml        # ApplicationSet: list generator (name + namespace)
@@ -109,10 +109,10 @@ gitops/
 
 ### ArgoCD wiring
 
-`homelab-root` (`cluster/argocd/root-application.yaml`) syncs `cluster/prod/`, which applies:
+`homelab-root` (`clusters/argocd/root-application.yaml`) syncs `clusters/prod/`, which applies:
 
 ```text
-homelab-root -> cluster/prod/
+homelab-root -> clusters/prod/
 ├── namespaces.yaml
 ├── ../../infra/prometheus-operator-crds   # CRDs before anything that uses them
 ├── ../argocd                              # ArgoCD self-management (root app + ingress)
@@ -139,7 +139,8 @@ homelab-root -> cluster/prod/
    before removing the `app-networking` Application.
 4. Drop `syncWave` from ApplicationSet templates (generated Applications ignore root sync waves).
    Add `syncPolicy.retry` with backoff so apps that start before a dependency is ready retry.
-5. Move `root-application.yaml` and update its `path` in the same commit as the `cluster/prod/` move.
+5. Keep the root path `gitops/clusters/prod` (same as on `main`), so switching `homelab-root`
+   between `main` and the branch only changes `targetRevision`.
 6. Update `docs/argocd-operating-model.md`, `.github/copilot-instructions.md`, `docs/media-stack.md`,
    `docs/tasks.md` and `infra/autokuma/README.md` to the new paths (`terraform/README.md` is
    still valid: the cloudflared path does not change).
@@ -157,7 +158,7 @@ happens once, in Phase 10, by pointing `homelab-root` at the branch.
 | 0 Preparation | Done on the server (2026-12-01). Reference render skipped: the repo is not on the server |
 | 1 Safety commit on `main` | Not done on `main`. PVC/PV `Prune=false,Delete=false` moved to the branch; `preserveResourcesOnDeletion` is on the new ApplicationSets only. The old ones stay safe as long as their Applications have no `resources-finalizer` (Phase 0). |
 | 2-8 Repo changes | Done on branch `new-layout` |
-| 9 Offline validation | Done offline (renders, stale refs, revisions). Open: on the server, `kubectl diff` against `homeserver` and the `cluster/prod` render (CRD URLs are blocked on the work laptop) |
+| 9 Offline validation | Done offline (renders, stale refs, revisions). Open: on the server, `kubectl diff` against `homeserver` and the `clusters/prod` render (CRD URLs are blocked on the work laptop) |
 | 10-12 Live switch, merge, cleanup | Open |
 
 No `helm` was available, so the per-app Service/Ingress/PVC files were written from the chart
@@ -204,9 +205,9 @@ host). The `kubectl diff` in Phase 9 is the final check.
 | `kube-system/traefik-dashboard/` | `infra/traefik-dashboard/` | `homelab-infra` (namespace `kube-system`) |
 | `obs/kube-prometheus-stack/` | `infra/kube-prometheus-stack/` | `homelab-root` |
 | `obs/prometheus-operator-crds/` | `infra/prometheus-operator-crds/` | `homelab-root` |
-| `infra/argocd/` | `cluster/argocd/` | `homelab-root` |
-| `clusters/prod/` | `cluster/prod/` | `homelab-root` |
-| `clusters/prod/appset.yaml`, `app-deployments.yaml`, `app-networking.yaml` | deleted; replaced by `cluster/prod/apps-appset.yaml` + `infra-appset.yaml` | - |
+| `infra/argocd/` | `clusters/argocd/` | `homelab-root` |
+| `clusters/prod/` | unchanged (`clusters/prod/`) | `homelab-root` |
+| `clusters/prod/appset.yaml`, `app-deployments.yaml`, `app-networking.yaml` | deleted; replaced by `clusters/prod/apps-appset.yaml` + `infra-appset.yaml` | - |
 | `values/prod-values.yaml` | deleted | - |
 | - | `values/infra-values.yaml` (new, empty) | - |
 | `apps/cv`, `homepage`, `landingpage`, `media-storage`, `ollama`, `vaultwarden`, `infra/cloudflared` | unchanged | `homelab-apps` / `homelab-infra` |
@@ -488,19 +489,21 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
 - [ ] `kubectl kustomize` each of the 5 moved folders.
 - [ ] Commit: `refactor(infra): flatten infra and move observability components`.
 
-### Phase 6 - `cluster/` and the new ApplicationSets
+### Phase 6 - `clusters/argocd` and the new ApplicationSets
+
+First done as `cluster/`; renamed back to `clusters/` on 2026-12-01 so the root path stays the
+same as on `main`.
 
 - [ ] Moves:
 
   ```bash
-  git mv gitops/clusters/prod gitops/cluster/prod
-  git mv gitops/infra/argocd gitops/cluster/argocd
-  git rm gitops/cluster/prod/appset.yaml gitops/cluster/prod/app-deployments.yaml gitops/cluster/prod/app-networking.yaml
+  git mv gitops/infra/argocd gitops/clusters/argocd
+  git rm gitops/clusters/prod/appset.yaml gitops/clusters/prod/app-deployments.yaml gitops/clusters/prod/app-networking.yaml
   ```
 
-- [ ] `cluster/argocd/root-application.yaml`: `path: gitops/cluster/prod` (revision is already the
-  branch). `cluster/argocd/kustomization.yaml` needs no change (relative paths).
-- [ ] `cluster/prod/kustomization.yaml`:
+- [ ] `clusters/argocd/root-application.yaml`: `path: gitops/clusters/prod` stays (revision is
+  already the branch). `clusters/argocd/kustomization.yaml` needs no change (relative paths).
+- [ ] `clusters/prod/kustomization.yaml`:
 
   ```yaml
   apiVersion: kustomize.config.k8s.io/v1beta1
@@ -515,7 +518,7 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
   ```
 
   ArgoCD applies Namespaces and CRDs before other kinds, so the list order is for readers only.
-- [ ] `cluster/prod/apps-appset.yaml`:
+- [ ] `clusters/prod/apps-appset.yaml`:
 
   ```yaml
   apiVersion: argoproj.io/v1alpha1
@@ -563,7 +566,7 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
               maxDuration: 3m
   ```
 
-- [ ] `cluster/prod/infra-appset.yaml`:
+- [ ] `clusters/prod/infra-appset.yaml`:
 
   ```yaml
   apiVersion: argoproj.io/v1alpha1
@@ -611,7 +614,7 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
   ```
 
 - [ ] No `sync-wave` annotations in either template.
-- [ ] `kubectl kustomize gitops/cluster/prod` renders: 3 Namespaces, 6 CRDs, root Application,
+- [ ] `kubectl kustomize gitops/clusters/prod` renders: 3 Namespaces, 6 CRDs, root Application,
   ArgoCD Ingress, `kube-prometheus-stack` Application, 2 ApplicationSets.
 - [ ] Commit: `refactor(cluster): replace catalogs with homelab-apps and homelab-infra appsets`.
 
@@ -630,7 +633,7 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
 - [ ] `.github/copilot-instructions.md` lines 12-16, 29-33 and 69: repository map and the "add a
   new app" rules (no catalog edit for apps; list entry in `infra-appset.yaml` for infra; no
   `app-deployments`).
-- [ ] `docs/argocd-operating-model.md`: root -> `cluster/prod`, two ApplicationSets, waves dropped
+- [ ] `docs/argocd-operating-model.md`: root -> `clusters/prod`, two ApplicationSets, waves dropped
   for generated apps, retry, `preserveResourcesOnDeletion`, root-owned Prometheus.
 - [ ] `docs/media-stack.md` line 16 and lines 64-203: paths of the media apps, and replace the
   chart/values description with per-app folders.
@@ -646,15 +649,15 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
 
   ```bash
   for d in gitops/apps/*/ gitops/infra/*/; do echo "== $d"; kubectl kustomize "$d" > /dev/null; done
-  kubectl kustomize gitops/cluster/prod > /dev/null
-  kubectl kustomize gitops/cluster/argocd > /dev/null
+  kubectl kustomize gitops/clusters/prod > /dev/null
+  kubectl kustomize gitops/clusters/argocd > /dev/null
   ```
 
 - [ ] Stale references (only the README history may match):
 
   ```bash
   grep -rnE --include='*.yaml' --include='*.md' --include='*.tf' \
-    'clusters/prod|app-deployments|charts/app-networking|app-networking|gitops/obs|gitops/kube-system|landingpage-public|prod-apps|apps/autokuma|apps/uptime-kuma|infra/argocd|prod-values' \
+    'gitops/cluster/|app-deployments|charts/app-networking|app-networking|gitops/obs|gitops/kube-system|landingpage-public|prod-apps|apps/autokuma|apps/uptime-kuma|infra/argocd|prod-values' \
     gitops docs .github terraform
   ```
 
@@ -675,7 +678,7 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
   ```bash
   git clone --depth 1 -b new-layout https://gitlab.com/omerlevyk/homelab.git /tmp/homelab-new-layout
   cd /tmp/homelab-new-layout
-  kubectl kustomize gitops/cluster/prod > /dev/null && echo "cluster/prod renders"
+  kubectl kustomize gitops/clusters/prod > /dev/null && echo "clusters/prod renders"
   ```
 
   The server can reach raw.githubusercontent.com, so this also checks the CRD URLs.
@@ -702,12 +705,13 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
   spec:
     source:
       targetRevision: new-layout
-      path: gitops/cluster/prod
+      path: gitops/clusters/prod
   EOF
   kubectl -n infra patch application homelab-root --type merge --patch-file "$MIG/root-to-branch.yaml"
   ```
 
-  Self-heal keeps it, because the branch's own `root-application.yaml` has the same values.
+  The path is the same as on `main`; only `targetRevision` changes. Self-heal keeps it, because
+  the branch's own `root-application.yaml` has the same values.
 - [ ] Watch: `kubectl -n infra get applications,applicationsets -w`.
 
   Expected sequence:
@@ -753,14 +757,14 @@ Order matters: `main` must hold the new layout before `homelab-root` reads it.
   `chore(gitops): point targetRevision back to main`. Do **not** push the branch yet (the live
   root still tracks it and would switch to `main` before the merge).
 - [ ] `git switch main && git merge --no-ff new-layout && git push origin main`.
-- [ ] Patch `homelab-root` back to `main` with the new path:
+- [ ] Patch `homelab-root` back to `main`:
 
   ```bash
   cat > "$MIG/root-to-main.yaml" <<'EOF'
   spec:
     source:
       targetRevision: main
-      path: gitops/cluster/prod
+      path: gitops/clusters/prod
   EOF
   kubectl -n infra patch application homelab-root --type merge --patch-file "$MIG/root-to-main.yaml"
   ```
@@ -797,12 +801,12 @@ kubectl -n infra get applications -o 'custom-columns=NAME:.metadata.name,FINALIZ
 
 git clone --depth 1 -b new-layout https://gitlab.com/omerlevyk/homelab.git /tmp/homelab-new-layout
 cd /tmp/homelab-new-layout
-kubectl kustomize gitops/cluster/prod > /dev/null && echo "cluster/prod renders"
+kubectl kustomize gitops/clusters/prod > /dev/null && echo "clusters/prod renders"
 for d in gitops/apps/*/; do [ "$(basename "$d")" = vaultwarden ] && continue; echo "== $d"; kubectl diff -k "$d"; done
 for c in autokuma uptime-kuma cloudflared traefik-dashboard; do echo "== $c"; kubectl diff -k "gitops/infra/$c"; done
 
 kubectl -n infra patch application homelab-root --type merge \
-  -p '{"spec":{"source":{"targetRevision":"new-layout","path":"gitops/cluster/prod"}}}'
+  -p '{"spec":{"source":{"targetRevision":"new-layout","path":"gitops/clusters/prod"}}}'
 kubectl -n infra get applications,applicationsets -w
 
 # Verify:

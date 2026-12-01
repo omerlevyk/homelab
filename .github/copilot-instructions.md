@@ -11,10 +11,10 @@ ownership, and call out availability or data risks.
 - `gitops/` is the desired state reconciled by ArgoCD.
 - `gitops/apps/<app>/` and `gitops/infra/<component>/` hold Kustomize-managed
   workloads (one folder per ArgoCD Application).
-- `gitops/cluster/prod/` is the root/bootstrap layer applied by `homelab-root`.
+- `gitops/clusters/prod/` is the root/bootstrap layer applied by `homelab-root`.
   Its `apps-appset.yaml` (git directory generator on `gitops/apps/*`) and
   `infra-appset.yaml` (list generator) define the application catalog; keep
-  the root thin. `gitops/cluster/argocd/` holds ArgoCD self-management.
+  the root thin. `gitops/clusters/argocd/` holds ArgoCD self-management.
 - `docs/` records architecture and operating decisions. Read
   `docs/argocd-operating-model.md` before changing ArgoCD ownership, catalog
   structure, or sync waves, and update relevant documentation with behavior
@@ -26,12 +26,12 @@ ownership, and call out availability or data risks.
   resource ordering. Preserve selectors, Service targets, PVC names, and
   ConfigMap/Secret references unless all consumers are updated together.
 - Add each new file to its owning `kustomization.yaml`. Do not place ordinary
-  application resources directly in `gitops/cluster/prod/kustomization.yaml`.
+  application resources directly in `gitops/clusters/prod/kustomization.yaml`.
 - A new app is a `gitops/apps/<name>/` folder with a `kustomization.yaml`
   (namespace `apps`); `apps-appset.yaml` picks it up with no catalog edit. To
   keep a folder undeployed, add an `exclude` entry to that generator.
   A new infra component is a `gitops/infra/<name>/` folder plus a
-  `{ name, namespace }` entry in `gitops/cluster/prod/infra-appset.yaml`.
+  `{ name, namespace }` entry in `gitops/clusters/prod/infra-appset.yaml`.
 - Keep namespaces explicit where nearby manifests do. Cluster-scoped resources
   must not receive a namespace.
 - New workloads should use an explicit image tag; do not silently alter an

@@ -27,11 +27,11 @@ The goal is:
 `homelab-root` should remain thin.
 
 It owns only:
-- ArgoCD self-management resources under `gitops/cluster/argocd`
-- shared bootstrap resources that must exist before normal child apps (`gitops/cluster/prod/namespaces.yaml`)
+- ArgoCD self-management resources under `gitops/clusters/argocd`
+- shared bootstrap resources that must exist before normal child apps (`gitops/clusters/prod/namespaces.yaml`)
 - the two ApplicationSets that generate the child apps:
-  - `homelab-apps` (`gitops/cluster/prod/apps-appset.yaml`): git directory generator, one app per `gitops/apps/<name>/`
-  - `homelab-infra` (`gitops/cluster/prod/infra-appset.yaml`): list generator, one app per listed `gitops/infra/<name>/`
+  - `homelab-apps` (`gitops/clusters/prod/apps-appset.yaml`): git directory generator, one app per `gitops/apps/<name>/`
+  - `homelab-infra` (`gitops/clusters/prod/infra-appset.yaml`): list generator, one app per listed `gitops/infra/<name>/`
 - shared CRD/bootstrap layers that are intentionally managed at the root level:
   `gitops/infra/prometheus-operator-crds` and the `kube-prometheus-stack` Application in
   `gitops/infra/kube-prometheus-stack`
@@ -76,7 +76,7 @@ Each child app owns:
 Relevant layout:
 
 ```text
-gitops/cluster/
+gitops/clusters/
   prod/
     kustomization.yaml
     namespaces.yaml
@@ -99,7 +99,7 @@ gitops/infra/
 Rule:
 - add new apps as a `gitops/apps/<name>/` folder; `homelab-apps` creates the child app
 - add new infra as a `gitops/infra/<name>/` folder plus an entry in `infra-appset.yaml`
-- do not add normal app workload directories directly back into `gitops/cluster/prod/kustomization.yaml`
+- do not add normal app workload directories directly back into `gitops/clusters/prod/kustomization.yaml`
 
 ## Sync Waves
 
@@ -154,7 +154,7 @@ When changing an existing app:
 
 ## Anti-Patterns To Avoid
 
-- putting normal workload directories directly under `gitops/cluster/prod/kustomization.yaml`
+- putting normal workload directories directly under `gitops/clusters/prod/kustomization.yaml`
 - using `homelab-root` for routine app rollouts
 - changing many unrelated apps through the root app when only one child app changed
 - mixing bootstrap ownership and workload ownership without documenting why
