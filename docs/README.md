@@ -5,18 +5,21 @@
 | Document | Description |
 |----------|-------------|
 | [architecture.md](architecture.md) | System design, goals, architectural decisions, traffic flows, namespaces, storage, and security model |
-| [argocd-operating-model.md](argocd-operating-model.md) | ArgoCD app-of-apps pattern, sync waves, day-2 operations rules, anti-patterns |
+| [argocd-operating-model.md](argocd-operating-model.md) | ArgoCD root app, `homelab-apps` / `homelab-infra` ApplicationSets, day-2 operations rules, anti-patterns |
 | [hardware.md](hardware.md) | Hardware inventory, storage layout, installation log |
-| [jobs.md](jobs.md) | Active job tracker — focus board, milestones, changelog, app roadmap |
 | [media-stack.md](media-stack.md) | Media stack build checklist (qBittorrent, *arr suite, Jellyfin) |
-| [plan-remove-adguard-home-arpa.md](plan-remove-adguard-home-arpa.md) | Plan to remove AdGuard / `*.home.arpa` and move apps to `omerlevy03.com` behind Cloudflare Access |
 | [tasks.md](tasks.md) | Open homelab tasks with validation lines |
 
-## Archive
-
-Historical documents that have been completed or superseded:
+## Component Documents
 
 | Document | Description |
 |----------|-------------|
-| [archive/homelab_jobs_tracker_old.md](archive/homelab_jobs_tracker_old.md) | Earlier version of job tracker (superseded by jobs.md) |
-| [archive/cluster-progress-2026-05-25.md](archive/cluster-progress-2026-05-25.md) | Session log from homeserver2 migration work |
+| [../gitops/README.md](../gitops/README.md) | GitOps layout, ArgoCD wiring, and the 2026-12 layout migration plan and findings |
+| [../gitops/infra/autokuma/README.md](../gitops/infra/autokuma/README.md) | AutoKuma: Uptime Kuma monitors from git |
+| [../gitops/infra/cloudflared/README.md](../gitops/infra/cloudflared/README.md) | Cloudflare Tunnel connector |
+| [../gitops/infra/kube-prometheus-stack/README.md](../gitops/infra/kube-prometheus-stack/README.md) | Prometheus and Grafana (`obs` namespace) |
+| [../gitops/apps/vaultwarden/README.md](../gitops/apps/vaultwarden/README.md) | Vaultwarden (not deployed) |
+| [../terraform/README.md](../terraform/README.md) | Terraform bootstrap: namespaces, ArgoCD, Cloudflare |
+
+Completed and superseded documents (job tracker, AdGuard removal plan, archive) were removed;
+they are in the git history (`c9646f8`, `265abfc`).

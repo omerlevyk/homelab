@@ -10,7 +10,8 @@ definitions, and supporting operational documentation.
 - [Architecture](docs/architecture.md)
 - [Argo CD operating model](docs/argocd-operating-model.md)
 - [Hardware inventory](docs/hardware.md)
-- [Current work and roadmap](docs/jobs.md)
+- [Tasks](docs/tasks.md)
+- [GitOps layout](gitops/README.md)
 - [Terraform configuration](terraform/README.md)
 
 ## Repository layout

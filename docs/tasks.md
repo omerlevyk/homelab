@@ -37,7 +37,11 @@ Status rule: check the box only when the validation line under that task is true
   Validation: the media libraries are added, transcode plugins are configured, and one test file is
   transcoded and replaced successfully.
 
-- [ ] Organize the files in the repo.
+- [x] Organize the files in the repo.
+  Done 2026-12-01: one layout (`gitops/apps/<app>/`, `gitops/infra/<name>/`, ApplicationSets
+  `homelab-apps` / `homelab-infra`), `app-deployments` and the `app-networking` chart removed, merged into
+  `main` (`7082885`); see `gitops/README.md`. Stale doc links removed; `docs/README.md` indexes every doc.
+  Still open: patch `homelab-root` to `main`, delete branch `new-layout`, Phase 12 orphan cleanup.
   Validation: one clear layout for app manifests (`gitops/apps` vs `gitops/app-deployments` vs the
   `app-networking` chart), stale docs are archived or removed, and `docs/README.md` indexes every doc.
 

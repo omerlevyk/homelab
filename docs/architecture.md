@@ -1,7 +1,7 @@
 # HomeLab Design: Cloudflare Domain + Zero Trust Access (IaC: Terraform + Helm on k3s)
 
 Date: 2026-02-28  
-Updated: 2026-11-28 (AdGuard Home and `*.home.arpa` removed; see `plan-remove-adguard-home-arpa.md`)  
+Updated: 2026-11-28 (AdGuard Home and `*.home.arpa` removed; the removal plan is in the git history, `c9646f8`)  
 Goal: A HomeLab system with separate compute and storage roles: Ubuntu VM for k3s workloads and a dedicated TrueNAS VM for storage, with secure external access through Cloudflare Tunnel and private app access through Cloudflare Access and Tailscale, fully managed as IaC (Terraform + Helm).
 
 ---

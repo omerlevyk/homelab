@@ -1,6 +1,7 @@
 # ArgoCD Operating Model
 
 Date: 2026-06-15
+Updated: 2026-12-01 (ApplicationSet layout)
 Owner: Omer
 Scope: steady-state GitOps operating model for the `homeserver` single-node k3s cluster.
 
@@ -138,6 +139,9 @@ Use child applications when:
 - Start debugging at the child app level first.
 - Keep root small and predictable.
 - Avoid mixing CRD/bootstrap concerns with normal app ownership unless there is a clear reason.
+- Before deleting or renaming an ApplicationSet, confirm the live object has
+  `preserveResourcesOnDeletion: true` and every PV is `Retain`. Without it, deleting the
+  ApplicationSet deletes its apps' workloads and PVCs (this happened in the 2026-12-01 migration).
 
 ## Change Workflow
 

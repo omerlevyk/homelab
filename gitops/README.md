@@ -29,7 +29,7 @@ gitops/
 │   ├── home-assistant/
 │   │   ├── config-bootstrap.yaml
 │   │   ├── deploy.yaml
-│   │   ├── ingress.yaml
+│   │   ├── ingress.yaml  
 │   │   ├── kustomization.yaml
 │   │   ├── pvc-config.yaml
 │   │   └── svc.yaml
@@ -156,10 +156,12 @@ happens once, in Phase 10, by pointing `homelab-root` at the branch.
 | Phase | Status |
 |---|---|
 | 0 Preparation | Done on the server (2026-12-01). Reference render skipped: the repo is not on the server |
-| 1 Safety commit on `main` | Not done on `main`. PVC/PV `Prune=false,Delete=false` moved to the branch; `preserveResourcesOnDeletion` is on the new ApplicationSets only. The old ones stay safe as long as their Applications have no `resources-finalizer` (Phase 0). |
+| 1 Safety commit on `main` | Skipped. PVC/PV `Prune=false,Delete=false` moved to the branch; `preserveResourcesOnDeletion` is on the new ApplicationSets only. Having no `resources-finalizer` was not enough to protect the old ones (see [Post-switch findings](#post-switch-findings-and-recovery-2026-12-01)). |
 | 2-8 Repo changes | Done on branch `new-layout` |
-| 9 Offline validation | Done offline (renders, stale refs, revisions). Open: on the server, `kubectl diff` against `homeserver` and the `clusters/prod` render (CRD URLs are blocked on the work laptop) |
-| 10-12 Live switch, merge, cleanup | Open |
+| 9 Offline validation | Done offline (renders, stale refs, revisions). The server-side `kubectl diff` was not recorded |
+| 10 Live switch | Done 2026-12-01 (Argo UI). 21 apps Synced, routing and UI OK, but the old ApplicationSets' workloads were recreated and 3 dynamic PVCs lost their data (see [Post-switch findings](#post-switch-findings-and-recovery-2026-12-01)). Soak skipped |
+| 11 Merge | Merged into `main` (`7082885`). Open: patch `homelab-root` to `main`, delete branch `new-layout` |
+| 12 Cleanup | Open |
 
 No `helm` was available, so the per-app Service/Ingress/PVC files were written from the chart
 templates and cross-checked against the old `apps-values.yaml` (port, group, description, size,
@@ -213,6 +215,10 @@ host). The `kubectl diff` in Phase 9 is the final check.
 | `apps/cv`, `homepage`, `landingpage`, `media-storage`, `ollama`, `vaultwarden`, `infra/cloudflared` | unchanged | `homelab-apps` / `homelab-infra` |
 
 ### Why nothing gets recreated
+
+> Did not hold on 2026-12-01: the old ApplicationSets had no `preserveResourcesOnDeletion`
+> (Phase 1 skipped), so deleting them also deleted their Applications' resources, and the dynamic
+> PVs were still `Delete`. See [Post-switch findings](#post-switch-findings-and-recovery-2026-12-01).
 
 - No generated Application has a `resources-finalizer`, so deleting an Application (when an old
   ApplicationSet or `app-networking` is pruned) leaves its resources in the cluster.
@@ -272,8 +278,8 @@ mkdir -p "$MIG"
   because Application names do not change.
 - [x] Confirm vaultwarden is not running: `kubectl -n apps get deploy vaultwarden` must return
   `NotFound`.
-- [x] Set every dynamic PV to `Retain` (live change, needs approval). Static `media-pv` is already
-  `Retain`:
+- [ ] Set every dynamic PV to `Retain` (live change, needs approval). Static `media-pv` is already
+  `Retain`. Not applied before the switch; done afterwards in the recovery steps:
 
   ```bash
   kubectl get pv -o 'custom-columns=NAME:.metadata.name,CLAIM:.spec.claimRef.name,POLICY:.spec.persistentVolumeReclaimPolicy'
@@ -698,7 +704,7 @@ same as on `main`.
 ### Phase 10 - Live switch (needs approval)
 
 - [ ] Re-run the Phase 0 state commands into `*-pre-switch.txt`.
-- [ ] Create the patch file and patch the root app:
+- [x] Create the patch file and patch the root app (done in the Argo UI on 2026-12-01):
 
   ```bash
   cat > "$MIG/root-to-branch.yaml" <<'EOF'
@@ -722,7 +728,8 @@ same as on `main`.
      resources. A short "already exists / owned by another ApplicationSet" condition can show
      until the old ApplicationSets are gone; it clears on the next reconcile (retry is set).
      If it lasts more than ~5 minutes, check `kubectl -n infra describe applicationset homelab-apps`.
-- [ ] Verify:
+- [x] Verify (see [Post-switch verification](#post-switch-verification-on-the-server-read-only);
+  the PVC and pod checks failed):
   - 21 Applications, all `Synced/Healthy`, no `landingpage-public`, no `app-networking`.
   - `kubectl -n apps get pvc` creation timestamps and volumes equal `pvc-before.txt`.
   - Pod restart counts and start times equal `pods-before.txt` (no rollout).
@@ -730,7 +737,7 @@ same as on `main`.
   - Homepage shows every tile in the right group (Ingress annotations).
   - Uptime Kuma: all AutoKuma monitors green.
   - Prometheus targets (cloudflared PodMonitor) still up.
-- [ ] Soak 24 hours on the branch.
+- [ ] Soak 24 hours on the branch. Skipped.
 
 **Rollback** (any time before Phase 11):
 
@@ -751,12 +758,13 @@ same resources; delete the then-orphaned `landingpage` Ingress by hand.
 
 Order matters: `main` must hold the new layout before `homelab-root` reads it.
 
-- [ ] On the branch, set the 4 revision fields back to `main` (`root-application.yaml`, the
+- [x] On the branch, set the 4 revision fields back to `main` (`root-application.yaml`, the
   generator `revision` and template `targetRevision` in `apps-appset.yaml`, template
   `targetRevision` in `infra-appset.yaml`). Commit:
   `chore(gitops): point targetRevision back to main`. Do **not** push the branch yet (the live
   root still tracks it and would switch to `main` before the merge).
-- [ ] `git switch main && git merge --no-ff new-layout && git push origin main`.
+- [x] `git switch main && git merge --no-ff new-layout && git push origin main`. Done as `7082885`
+  (built with `git commit-tree`, because OneDrive locked folders during `git switch`).
 - [ ] Patch `homelab-root` back to `main`:
 
   ```bash
