@@ -17,6 +17,10 @@ spec:
     helm:
       releaseName: obs
       values: |
+        # CRDs are owned by homelab-root (gitops/homelab-infra/prometheus-operator-crds).
+        crds:
+          enabled: false
+
         alertmanager:
           enabled: false
 
