@@ -787,3 +787,32 @@ Order matters: `main` must hold the new layout before `homelab-root` reads it.
 - Missing liveness/readiness probes.
 - Privileged Jellyfin container.
 - Namespaces owned by both Terraform and `namespaces.yaml`.
+
+
+
+
+
+commandes:
+kubectl -n infra get applications -o 'custom-columns=NAME:.metadata.name,FINALIZERS:.metadata.finalizers'
+
+git clone --depth 1 -b new-layout https://gitlab.com/omerlevyk/homelab.git /tmp/homelab-new-layout
+cd /tmp/homelab-new-layout
+kubectl kustomize gitops/cluster/prod > /dev/null && echo "cluster/prod renders"
+for d in gitops/apps/*/; do [ "$(basename "$d")" = vaultwarden ] && continue; echo "== $d"; kubectl diff -k "$d"; done
+for c in autokuma uptime-kuma cloudflared traefik-dashboard; do echo "== $c"; kubectl diff -k "gitops/infra/$c"; done
+
+kubectl -n infra patch application homelab-root --type merge \
+  -p '{"spec":{"source":{"targetRevision":"new-layout","path":"gitops/cluster/prod"}}}'
+kubectl -n infra get applications,applicationsets -w
+
+# Verify:
+kubectl -n infra get applications | tail -n +2 | wc -l      # expect 21
+kubectl -n infra get applications                            # all Synced / Healthy
+diff <(kubectl -n apps get pvc -o 'custom-columns=NAME:.metadata.name,CREATED:.metadata.creationTimestamp,VOLUME:.spec.volumeName') "$MIG/pvc-before.txt"
+diff <(kubectl -n apps get pods -o 'custom-columns=NAME:.metadata.name,RESTARTS:.status.containerStatuses[*].restartCount,START:.status.startTime') "$MIG/pods-before.txt"
+
+
+
+# Rollback:
+kubectl -n infra patch application homelab-root --type merge \
+  -p '{"spec":{"source":{"targetRevision":"main","path":"gitops/clusters/prod"}}}'
