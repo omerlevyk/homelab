@@ -41,5 +41,5 @@ Use the in-cluster Service URL
 (those return the Cloudflare Access login). Removing an entry deletes the monitor.
 
 ## Not monitored
-- `vaultwarden`: not in the prod catalog (`appset.yaml`).
+- `vaultwarden`: excluded from the apps catalog (`gitops/cluster/prod/apps-appset.yaml`).
 - `tdarr`: `replicas: 0`.
