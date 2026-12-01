@@ -911,4 +911,52 @@ Rollback (only `targetRevision` changes, the path is the same on both branches):
 ```bash
 kubectl -n infra patch application homelab-root --type merge -p '{"spec":{"source":{"targetRevision":"main"}}}'
 ```
- 
+
+### Post-switch findings and recovery (2026-12-01)
+
+Result of the verification: 21 apps, routing OK, UI OK. But steps 5 and 6 failed:
+
+- Every Deployment of the old `prod-apps` / `app-deployments` children (and `cloudflared`) was
+  deleted and recreated at 09:04.
+- `uptime-kuma-data-pvc`, `ollama-models` and `autokuma-data-pvc` were recreated with new PVs;
+  the old PVs (`Delete` policy) and their data were removed. `media-pvc` / `media-pv` were
+  recreated as objects; `media-pv` is static with `Retain`, so the disk should be intact.
+- The 10 media config PVCs (old `app-networking`) kept their volumes.
+- Cause: Phase 1 was skipped, so the old ApplicationSets had no `preserveResourcesOnDeletion`,
+  and the dynamic PVs were never set to `Retain`.
+
+Recovery steps (on the server). Step 1 is a live change; the others are read-only:
+
+1. Set every PV to `Retain`:
+
+   ```bash
+   kubectl get pv -o jsonpath='{range .items[?(@.spec.persistentVolumeReclaimPolicy=="Delete")]}{.metadata.name}{"\n"}{end}' | xargs -r -I{} kubectl patch pv {} --type merge -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'
+   kubectl get pv -o 'custom-columns=NAME:.metadata.name,POLICY:.spec.persistentVolumeReclaimPolicy'
+   ```
+
+2. Check whether the old local-path folders still exist (default k3s path):
+
+   ```bash
+   sudo ls -la /var/lib/rancher/k3s/storage | grep -E '5d86de10|a8b3e3d2|83d149e1'
+   ```
+
+3. Check the media data is still there:
+
+   ```bash
+   P=$(kubectl get pv media-pv -o jsonpath='{.spec.local.path}{.spec.hostPath.path}'); echo "$P"; sudo du -sh "$P"; sudo ls "$P" | head
+   ```
+
+4. Check whether `kube-prometheus-stack` was already `OutOfSync` before the switch:
+
+   ```bash
+   grep kube-prometheus-stack "$MIG/apps-before.txt"
+   ```
+
+5. Restore Uptime Kuma from the Phase 0 backup on `homeserver2` if its history, notifications or
+   status pages are needed. Re-pull the Ollama models.
+
+Phase 11 (root back to `main` after the merge) keeps the ApplicationSet names, so nothing is
+deleted. A rollback to the old `main` deletes `homelab-apps` / `homelab-infra`; they have
+`preserveResourcesOnDeletion`, so their resources should stay.
+
+
