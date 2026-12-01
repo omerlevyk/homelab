@@ -1,0 +1,43 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: homelab-infra
+  namespace: infra
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  syncPolicy:
+    preserveResourcesOnDeletion: true
+  generators:
+    - list:
+        elements:
+          # kube-prometheus-stack and prometheus-operator-crds are owned by homelab-root.
+          - { name: cloudflared,       namespace: infra }
+          - { name: traefik-dashboard, namespace: kube-system }
+          - { name: uptime-kuma,       namespace: apps }
+          - { name: autokuma,          namespace: apps }
+  template:
+    metadata:
+      name: '{{ .name }}'
+      namespace: infra
+    spec:
+      project: default
+      destination:
+        namespace: '{{ .namespace }}'
+        server: https://kubernetes.default.svc
+      source:
+        repoURL: https://gitlab.com/omerlevyk/homelab.git
+        targetRevision: main
+        path: 'gitops/infra/{{ .name }}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=false
+        retry:
+          limit: 5
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m

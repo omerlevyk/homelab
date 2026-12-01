@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: prowlarr
+  namespace: apps
+  annotations:
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/group: Media
+    gethomepage.dev/name: Prowlarr
+    gethomepage.dev/icon: prowlarr.png
+    gethomepage.dev/description: "Indexer management"
+    gethomepage.dev/href: "https://prowlarr.omerlevy03.com"
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: prowlarr.omerlevy03.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: prowlarr
+                port:
+                  number: 9696
