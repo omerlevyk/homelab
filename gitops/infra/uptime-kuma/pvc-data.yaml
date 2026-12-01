@@ -3,6 +3,8 @@ kind: PersistentVolumeClaim
 metadata:
   name: uptime-kuma-data-pvc
   namespace: apps
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
 spec:
   accessModes:
     - ReadWriteOnce
