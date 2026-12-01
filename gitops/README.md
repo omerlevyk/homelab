@@ -3,122 +3,7 @@
 Desired state for the `homeserver` k3s cluster, reconciled by ArgoCD.
 See [../docs/argocd-operating-model.md](../docs/argocd-operating-model.md) for ownership and sync-wave rules.
 
-## Current Layout
-
-```text
-gitops/
-├── README.md
-├── app-deployments/                 # Standalone manifests (app-deployments ApplicationSet)
-│   ├── bazarr.yaml
-│   ├── home-assistant.yaml
-│   ├── home-assistant-config-bootstrap.yaml
-│   ├── jellyfin.yaml
-│   ├── lidarr.yaml
-│   ├── overseerr.yaml
-│   ├── prowlarr.yaml
-│   ├── qbittorrent.yaml
-│   ├── radarr.yaml
-│   ├── sonarr.yaml
-│   └── tdarr.yaml
-├── apps/                            # Kustomize-managed applications
-│   ├── autokuma/
-│   │   ├── README.md
-│   │   ├── configmap-monitors.yaml
-│   │   ├── deploy.yaml
-│   │   ├── kustomization.yaml
-│   │   └── pvc-data.yaml
-│   ├── cv/
-│   │   ├── deploy.yaml
-│   │   ├── index.html
-│   │   ├── ingress.yaml
-│   │   ├── kustomization.yaml
-│   │   ├── nginx.conf
-│   │   ├── omer-levy-cv.pdf
-│   │   └── svc.yaml
-│   ├── homepage/
-│   │   ├── config/
-│   │   │   ├── bookmarks.yaml
-│   │   │   ├── custom.css
-│   │   │   ├── kubernetes.yaml
-│   │   │   ├── services.yaml
-│   │   │   ├── settings.yaml
-│   │   │   └── widgets.yaml
-│   │   ├── deploy.yaml
-│   │   ├── ingress.yaml
-│   │   ├── kustomization.yaml
-│   │   ├── rbac.yaml
-│   │   └── svc.yaml
-│   ├── landingpage/
-│   │   ├── deploy.yaml
-│   │   ├── kustomization.yaml
-│   │   └── svc.yaml
-│   ├── landingpage-public/
-│   │   ├── ingress.yaml
-│   │   └── kustomization.yaml
-│   ├── media-storage/
-│   │   ├── kustomization.yaml
-│   │   ├── pv-media-local.yaml
-│   │   └── pvc-media.yaml
-│   ├── ollama/
-│   │   ├── deploy.yaml
-│   │   ├── kustomization.yaml
-│   │   ├── pvc.yaml
-│   │   └── svc.yaml
-│   ├── uptime-kuma/
-│   │   ├── deploy.yaml
-│   │   ├── ingress.yaml
-│   │   ├── kustomization.yaml
-│   │   ├── pvc-data.yaml
-│   │   └── svc.yaml
-│   └── vaultwarden/
-│       ├── README.md
-│       ├── deploy.yaml
-│       ├── ingress.yaml
-│       ├── kustomization.yaml
-│       ├── pvc-data.yaml
-│       └── svc.yaml
-├── charts/                          # Local Helm charts
-│   └── app-networking/
-│       ├── Chart.yaml
-│       └── templates/
-│           ├── ingress.yaml
-│           ├── pvc.yaml
-│           └── service.yaml
-├── clusters/                        # Root/bootstrap layer and application catalog
-│   └── prod/
-│       ├── app-deployments.yaml     # ApplicationSet for app-deployments/
-│       ├── app-networking.yaml
-│       ├── appset.yaml              # ApplicationSet for apps/, infra/, kube-system/
-│       ├── kustomization.yaml
-│       └── namespaces.yaml
-├── infra/                           # Cluster infrastructure
-│   ├── argocd/
-│   │   ├── ingress.yaml
-│   │   ├── kustomization.yaml
-│   │   └── root-application.yaml
-│   └── cloudflared/
-│       ├── README.md
-│       ├── deploy.yaml
-│       ├── kustomization.yaml
-│       └── podmonitor.yaml
-├── kube-system/
-│   └── traefik-dashboard/
-│       ├── ingressroute.yaml
-│       └── kustomization.yaml
-├── obs/                             # Observability
-│   ├── kube-prometheus-stack/
-│   │   ├── README.md
-│   │   ├── application.yaml
-│   │   └── kustomization.yaml
-│   └── prometheus-operator-crds/
-│       └── kustomization.yaml
-└── values/                          # Shared Helm values
-    ├── apps-values.yaml
-    ├── global-values.yaml
-    └── prod-values.yaml
-```
-
-## Planned Layout
+## Layout
 
 ```text
 gitops/
@@ -261,15 +146,29 @@ homelab-root -> cluster/prod/
 
 ## Migration Plan
 
-Step-by-step plan to move from the Current Layout to the Planned Layout without recreating any
-workload, PVC, Service or Ingress. Every phase is one commit; the live switch happens once, in
-Phase 10, by pointing `homelab-root` at the branch.
+Step-by-step plan to move from the old layout (still on `main`) to the Layout above without
+recreating any workload, PVC, Service or Ingress. Every phase is one commit; the live switch
+happens once, in Phase 10, by pointing `homelab-root` at the branch.
+
+### Status (2026-12-01)
+
+| Phase | Status |
+|---|---|
+| 0 Preparation | Open (live, read-only checks + backups; the finalizer check is now mandatory) |
+| 1 Safety commit on `main` | Not done on `main`. PVC/PV `Prune=false,Delete=false` moved to the branch; `preserveResourcesOnDeletion` is on the new ApplicationSets only. The old ones stay safe as long as their Applications have no `resources-finalizer` (Phase 0). |
+| 2-8 Repo changes | Done on branch `new-layout` |
+| 9 Offline validation | Done offline (renders, stale refs, revisions). Open: `kubectl diff` against `homeserver` |
+| 10-12 Live switch, merge, cleanup | Open |
+
+No `helm` was available, so the per-app Service/Ingress/PVC files were written from the chart
+templates and cross-checked against the old `apps-values.yaml` (port, group, description, size,
+host). The `kubectl diff` in Phase 9 is the final check.
 
 ### Decisions
 
 | Topic | Decision |
 |---|---|
-| Rollout | Phase 1 safety commit on `main`; everything else on branch `restructure/gitops-layout`; test by patching the live `homelab-root` to the branch; merge afterwards. |
+| Rollout | Phase 1 safety commit on `main`; everything else on branch `new-layout`; test by patching the live `homelab-root` to the branch; merge afterwards. |
 | ApplicationSet names | New names `homelab-apps` and `homelab-infra`. The old `prod-apps` / `app-deployments` are deleted, not edited in place, so old and new never share a name and rollback to `main` restores the old ones cleanly. |
 | Application names | Unchanged (`bazarr`, `homepage`, ...). The new ApplicationSets adopt the live resources. |
 | Reference render | `helm template` of `charts/app-networking` with `values/apps-values.yaml` is the source for the new per-app `svc.yaml` / `ingress.yaml` / `pvc-*.yaml` (clean manifests, no server fields). `kubectl diff -k` against the live cluster is the check, not the source. |
@@ -420,9 +319,9 @@ Goal: if anything is pruned or deleted during the switch, the live objects stay.
 
 ### Phase 2 - Branch and revisions
 
-- [ ] `git switch -c restructure/gitops-layout` from the Phase 1 commit.
-- [ ] Use `git mv` for every move in Phases 3-6 (keeps history; check with `git status`).
-- [ ] Set the 4 existing `targetRevision: main` fields to `restructure/gitops-layout`:
+- [x] `git switch -c new-layout` from the Phase 1 commit.
+- [x] Use `git mv` for every move in Phases 3-6 (keeps history; check with `git status`).
+- [x] Set the 4 existing `targetRevision: main` fields to `new-layout`:
   `infra/argocd/root-application.yaml`, `clusters/prod/appset.yaml`,
   `clusters/prod/app-deployments.yaml`, `clusters/prod/app-networking.yaml`.
   `kube-prometheus-stack/application.yaml` keeps its chart version `82.10.5`.
@@ -621,7 +520,7 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
     generators:
       - git:
           repoURL: https://gitlab.com/omerlevyk/homelab.git
-          revision: restructure/gitops-layout
+          revision: new-layout
           directories:
             - path: gitops/apps/*
             - path: gitops/apps/vaultwarden
@@ -637,7 +536,7 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
           server: https://kubernetes.default.svc
         source:
           repoURL: https://gitlab.com/omerlevyk/homelab.git
-          targetRevision: restructure/gitops-layout
+          targetRevision: new-layout
           path: '{{ .path.path }}'
         syncPolicy:
           automated:
@@ -684,7 +583,7 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
           server: https://kubernetes.default.svc
         source:
           repoURL: https://gitlab.com/omerlevyk/homelab.git
-          targetRevision: restructure/gitops-layout
+          targetRevision: new-layout
           path: 'gitops/infra/{{ .name }}'
         syncPolicy:
           automated:
@@ -747,7 +646,7 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
     Select-String -Pattern 'clusters/prod|app-deployments|charts/app-networking|app-networking|gitops/obs|gitops/kube-system|landingpage-public|prod-apps|apps/autokuma|apps/uptime-kuma|infra/argocd|prod-values'
   ```
 
-- [ ] Revisions: every `targetRevision` / `revision:` is `restructure/gitops-layout`, except
+- [x] Revisions: every `targetRevision` / `revision:` is `new-layout`, except
   `kube-prometheus-stack` (`82.10.5`):
 
   ```powershell
@@ -768,7 +667,7 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
   Allowed diffs: ArgoCD tracking label/annotation, `kubectl.kubernetes.io/last-applied-configuration`,
   and the removed `Prune=false` on Services/Ingresses. Anything in `spec` (ports, selectors,
   hosts, PVC size, `claimName`) is a stop.
-- [ ] Push the branch: `git push -u origin restructure/gitops-layout`. Nothing live reads it yet.
+- [x] Push the branch: `git push -u origin new-layout`. Nothing live reads it yet.
 
 ### Phase 10 - Live switch (needs approval)
 
@@ -778,7 +677,7 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
   ```yaml
   spec:
     source:
-      targetRevision: restructure/gitops-layout
+      targetRevision: new-layout
       path: gitops/cluster/prod
   ```
 
@@ -818,7 +717,7 @@ Order matters: `main` must hold the new layout before `homelab-root` reads it.
   `targetRevision` in `infra-appset.yaml`). Commit:
   `chore(gitops): point targetRevision back to main`. Do **not** push the branch yet (the live
   root still tracks it and would switch to `main` before the merge).
-- [ ] `git switch main; git merge --no-ff restructure/gitops-layout; git push origin main`.
+- [ ] `git switch main; git merge --no-ff new-layout; git push origin main`.
 - [ ] Patch `homelab-root` with `$mig\root-to-main.yaml`, now using `path: gitops/cluster/prod`.
 - [ ] Verify again: 21 Applications on `main`, `Synced/Healthy`, no restarts.
 - [ ] Delete the branch locally and on GitLab (needs approval).
