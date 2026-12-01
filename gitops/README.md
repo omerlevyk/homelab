@@ -19,12 +19,14 @@ gitops/
 │       ├── kustomization.yaml
 │       └── root-application.yaml
 ├── homelab-apps/                    # Workloads, one folder per homelab-apps Application
-│   ├── bazarr/
-│   │   ├── deploy.yaml
-│   │   ├── ingress.yaml
-│   │   ├── kustomization.yaml
-│   │   ├── pvc-config.yaml
-│   │   └── svc.yaml
+│   ├── bazarr/                      # Helm chart (pilot): values.yaml + templates/
+│   │   ├── Chart.yaml
+│   │   ├── values.yaml
+│   │   └── templates/
+│   │       ├── deployment.yaml
+│   │       ├── ingress.yaml
+│   │       ├── pvc-config.yaml
+│   │       └── service.yaml
 │   ├── cv/
 │   ├── home-assistant/
 │   │   ├── config-bootstrap.yaml
@@ -101,10 +103,10 @@ gitops/
 │   ├── prometheus-operator-crds/    # moved from obs/; root-owned (not in infra-appset)
 │   ├── traefik-dashboard/           # moved from kube-system/traefik-dashboard/
 │   └── uptime-kuma/                 # moved from apps/uptime-kuma/
-└── values/                          # Shared Helm values
-    ├── global-values.yaml
-    ├── infra-values.yaml
-    └── apps-values.yaml
+└── values/                          # Shared Helm values for chart-based apps
+    ├── global-values.yaml           # global.domain, global.timezone, global.ingressClassName
+    ├── infra-values.yaml            # (unused yet)
+    └── apps-values.yaml             # linuxserver PUID/PGID/UMASK, media.claimName
 ```
 
 ### ArgoCD wiring
@@ -126,6 +128,11 @@ homelab-root -> clusters/prod/
 ```
 
 - Adding an app: create `homelab-apps/<name>/` with a `kustomization.yaml`. No catalog edit.
+- Helm apps: a folder with `Chart.yaml`, `values.yaml` and `templates/` (see `bazarr`). The second
+  generator in `apps-appset.yaml` renders it with `values/global-values.yaml` then
+  `values/apps-values.yaml`; the chart's own `values.yaml` holds only app-specific values. Also add
+  the folder as an `exclude` in the first (Kustomize) generator, or the app is generated twice.
+  Keep the Deployment selector (`app: <name>`) and PVC names/specs unchanged when converting an app.
 - Disabling an app: add an `exclude` entry to the directory generator in `apps-appset.yaml`.
 - Adding infra: create `homelab-infra/<name>/` and add a `{ name, namespace }` entry to `infra-appset.yaml`.
 

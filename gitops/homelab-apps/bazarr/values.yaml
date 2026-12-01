@@ -1,0 +1,35 @@
+# App-specific values. Shared values come from gitops/values/global-values.yaml
+# and gitops/values/apps-values.yaml (passed by the homelab-apps ApplicationSet).
+replicas: 1
+
+image:
+  repository: lscr.io/linuxserver/bazarr
+  tag: latest
+
+port: 6767
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+persistence:
+  config:
+    size: 3Gi
+    mountPath: /config
+
+media:
+  mounts:
+    - mountPath: /tv
+      subPath: library/tv
+    - mountPath: /movies
+      subPath: library/movies
+
+homepage:
+  group: Media
+  name: Bazarr
+  icon: bazarr.png
+  description: Subtitle management

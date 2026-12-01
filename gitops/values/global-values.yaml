@@ -1,0 +1,5 @@
+# Shared by every Helm-based app (homelab-apps ApplicationSet, first valueFiles entry).
+global:
+  domain: omerlevy03.com
+  timezone: Asia/Jerusalem
+  ingressClassName: traefik

@@ -9,6 +9,7 @@ spec:
   syncPolicy:
     preserveResourcesOnDeletion: true
   generators:
+    # Kustomize apps: every folder without a Chart.yaml.
     - git:
         repoURL: https://gitlab.com/omerlevyk/homelab.git
         revision: main
@@ -17,6 +18,28 @@ spec:
           # Not deployed. Remove this entry to deploy it.
           - path: gitops/homelab-apps/vaultwarden
             exclude: true
+          # Helm apps (have a Chart.yaml): rendered by the generator below.
+          - path: gitops/homelab-apps/bazarr
+            exclude: true
+    # Helm apps: every folder with a Chart.yaml, rendered with the shared values files.
+    - git:
+        repoURL: https://gitlab.com/omerlevyk/homelab.git
+        revision: main
+        files:
+          - path: gitops/homelab-apps/*/Chart.yaml
+      template:
+        metadata: {}
+        spec:
+          project: default
+          destination: {}
+          source:
+            repoURL: https://gitlab.com/omerlevyk/homelab.git
+            targetRevision: main
+            path: '{{ .path.path }}'
+            helm:
+              valueFiles:
+                - ../../values/global-values.yaml
+                - ../../values/apps-values.yaml
   template:
     metadata:
       name: '{{ .path.basename }}'

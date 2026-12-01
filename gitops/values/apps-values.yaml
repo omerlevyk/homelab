@@ -1,1 +1,8 @@
-{}
+# Shared by every Helm-based app in gitops/homelab-apps (second valueFiles entry).
+linuxserver:
+  puid: "1000"
+  pgid: "1000"
+  umask: "022"
+
+media:
+  claimName: media-pvc

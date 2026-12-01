@@ -147,6 +147,8 @@ Use child applications when:
 
 When adding a new app:
 1. Create `gitops/homelab-apps/<name>/` with a `kustomization.yaml` (namespace `apps`).
+   For a Helm app, add `Chart.yaml`, `values.yaml` and `templates/` instead, and exclude the folder
+   from the Kustomize generator in `apps-appset.yaml` (the Helm generator adds the shared values files).
    For infra, create `gitops/homelab-infra/<name>/` and add `{ name, namespace }` to `infra-appset.yaml`.
 2. Commit and push; the ApplicationSet creates the child app (no root sync needed for apps).
 3. Verify the new child app becomes `Healthy` and `Synced`.
