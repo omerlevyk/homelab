@@ -71,4 +71,4 @@ What is still left:
 - Verify ArgoCD application health/sync status after manual secret fixes.
 
 Notes:
-- `gitops/infra/cloudflared/README.md` documents the required secret, but the live failure was caused by the secret containing example text instead of a real token.
+- `gitops/homelab-infra/cloudflared/README.md` documents the required secret, but the live failure was caused by the secret containing example text instead of a real token.

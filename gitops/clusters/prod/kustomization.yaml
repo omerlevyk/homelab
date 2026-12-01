@@ -2,8 +2,8 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - namespaces.yaml
-  - ../../infra/prometheus-operator-crds
+  - ../../homelab-infra/prometheus-operator-crds
   - ../argocd
-  - ../../infra/kube-prometheus-stack
+  - ../../homelab-infra/kube-prometheus-stack
   - apps-appset.yaml
   - infra-appset.yaml

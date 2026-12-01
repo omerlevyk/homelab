@@ -14,7 +14,7 @@ data:
   group-studionsl.json: |
     { "type": "group", "name": "StudioNSL" }
 
-  # Apps (gitops/apps)
+  # Apps (gitops/homelab-apps)
   cv.json: |
     { "type": "http", "name": "CV", "parent_name": "group-services",
       "url": "http://cv.apps.svc.cluster.local:8080/healthz" }
@@ -32,7 +32,7 @@ data:
     { "type": "http", "name": "Home Assistant", "parent_name": "group-services",
       "url": "http://home-assistant.apps.svc.cluster.local:8123/" }
 
-  # Media (gitops/apps)
+  # Media (gitops/homelab-apps)
   jellyfin.json: |
     { "type": "http", "name": "Jellyfin", "parent_name": "group-media",
       "url": "http://jellyfin.apps.svc.cluster.local:8096/health" }

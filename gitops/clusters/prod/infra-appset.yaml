@@ -28,7 +28,7 @@ spec:
       source:
         repoURL: https://gitlab.com/omerlevyk/homelab.git
         targetRevision: main
-        path: 'gitops/infra/{{ .name }}'
+        path: 'gitops/homelab-infra/{{ .name }}'
       syncPolicy:
         automated:
           prune: true

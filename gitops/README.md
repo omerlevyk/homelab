@@ -1,64 +1,138 @@
-# Phase 12 - Cleanup (on the server)
+# GitOps
 
-All steps are read-only except the optional deletes in steps 1 and 7.
+Desired state for the `homeserver` k3s cluster, reconciled by ArgoCD.
+See [../docs/argocd-operating-model.md](../docs/argocd-operating-model.md) for ownership and sync-wave rules.
 
-1. The orphan `landingpage-public` Ingress is gone. Expect `NotFound`:
+## Layout
 
-   ```bash
-   kubectl -n apps get ingress landingpage-public
-   ```
+```text
+gitops/
+├── README.md
+├── clusters/                        # Root/bootstrap layer and ArgoCD
+│   ├── prod/                        # applied by homelab-root
+│   │   ├── apps-appset.yaml         # ApplicationSet: git directory generator on homelab-apps/*
+│   │   ├── infra-appset.yaml        # ApplicationSet: list generator (name + namespace)
+│   │   ├── kustomization.yaml
+│   │   └── namespaces.yaml
+│   └── argocd/                      # moved from infra/argocd/
+│       ├── ingress.yaml
+│       ├── kustomization.yaml
+│       └── root-application.yaml
+├── homelab-apps/                    # Workloads, one folder per homelab-apps Application
+│   ├── bazarr/
+│   │   ├── deploy.yaml
+│   │   ├── ingress.yaml
+│   │   ├── kustomization.yaml
+│   │   ├── pvc-config.yaml
+│   │   └── svc.yaml
+│   ├── cv/
+│   ├── home-assistant/
+│   │   ├── config-bootstrap.yaml
+│   │   ├── deploy.yaml
+│   │   ├── ingress.yaml
+│   │   ├── kustomization.yaml
+│   │   ├── pvc-config.yaml
+│   │   └── svc.yaml
+│   ├── homepage/
+│   ├── jellyfin/
+│   │   ├── deploy.yaml
+│   │   ├── ingress.yaml
+│   │   ├── kustomization.yaml
+│   │   ├── pvc-config.yaml
+│   │   └── svc.yaml
+│   ├── landingpage/                 # merged: landingpage/ + landingpage-public/
+│   │   ├── deploy.yaml
+│   │   ├── ingress.yaml             # studionsl.com + www.studionsl.com
+│   │   ├── kustomization.yaml
+│   │   └── svc.yaml
+│   ├── lidarr/
+│   │   ├── deploy.yaml
+│   │   ├── ingress.yaml
+│   │   ├── kustomization.yaml
+│   │   ├── pvc-config.yaml
+│   │   └── svc.yaml
+│   ├── media-storage/
+│   ├── ollama/
+│   ├── overseerr/
+│   │   ├── deploy.yaml
+│   │   ├── ingress.yaml
+│   │   ├── kustomization.yaml
+│   │   ├── pvc-config.yaml
+│   │   └── svc.yaml
+│   ├── prowlarr/
+│   │   ├── deploy.yaml
+│   │   ├── ingress.yaml
+│   │   ├── kustomization.yaml
+│   │   ├── pvc-config.yaml
+│   │   └── svc.yaml
+│   ├── qbittorrent/
+│   │   ├── deploy.yaml
+│   │   ├── ingress.yaml
+│   │   ├── kustomization.yaml
+│   │   ├── pvc-config.yaml
+│   │   └── svc.yaml
+│   ├── radarr/
+│   │   ├── deploy.yaml
+│   │   ├── ingress.yaml
+│   │   ├── kustomization.yaml
+│   │   ├── pvc-config.yaml
+│   │   └── svc.yaml
+│   ├── sonarr/
+│   │   ├── deploy.yaml
+│   │   ├── ingress.yaml
+│   │   ├── kustomization.yaml
+│   │   ├── pvc-config.yaml
+│   │   └── svc.yaml
+│   ├── tdarr/
+│   │   ├── deploy.yaml
+│   │   ├── ingress.yaml
+│   │   ├── kustomization.yaml
+│   │   ├── pvc-data.yaml
+│   │   └── svc.yaml
+│   └── vaultwarden/
+├── homelab-infra/                   # Cluster infrastructure
+│   ├── autokuma/                    # moved from apps/autokuma/
+│   ├── cloudflared/                 # unchanged (already infra/cloudflared/)
+│   │   ├── README.md
+│   │   ├── deploy.yaml
+│   │   ├── kustomization.yaml
+│   │   └── podmonitor.yaml
+│   ├── kube-prometheus-stack/       # moved from obs/; root-owned (not in infra-appset)
+│   ├── prometheus-operator-crds/    # moved from obs/; root-owned (not in infra-appset)
+│   ├── traefik-dashboard/           # moved from kube-system/traefik-dashboard/
+│   └── uptime-kuma/                 # moved from apps/uptime-kuma/
+└── values/                          # Shared Helm values
+    ├── global-values.yaml
+    ├── infra-values.yaml
+    └── apps-values.yaml
+```
 
-   If it still exists, delete it (live change):
+### ArgoCD wiring
 
-   ```bash
-   kubectl -n apps delete ingress landingpage-public
-   ```
+`homelab-root` (`clusters/argocd/root-application.yaml`) syncs `clusters/prod/`, which applies:
 
-2. No old Applications or ApplicationSets. Expect only `homelab-apps` and `homelab-infra`; the
-   `grep` prints nothing:
+```text
+homelab-root -> clusters/prod/
+├── namespaces.yaml
+├── ../../homelab-infra/prometheus-operator-crds   # CRDs before anything that uses them
+├── ../argocd                                     # ArgoCD self-management (root app + ingress)
+├── ../../homelab-infra/kube-prometheus-stack      # Application (Helm chart)
+├── apps-appset.yaml   -> one Application per homelab-apps/<name>/   (namespace: apps)
+└── infra-appset.yaml  -> one Application per listed component:
+                          cloudflared       -> infra
+                          traefik-dashboard -> kube-system
+                          uptime-kuma       -> apps
+                          autokuma          -> apps
+```
 
-   ```bash
-   kubectl -n infra get applicationsets
-   kubectl -n infra get applications --no-headers | grep -E 'app-networking|landingpage-public|prod-apps|app-deployments'
-   ```
+- Adding an app: create `homelab-apps/<name>/` with a `kustomization.yaml`. No catalog edit.
+- Disabling an app: add an `exclude` entry to the directory generator in `apps-appset.yaml`.
+- Adding infra: create `homelab-infra/<name>/` and add a `{ name, namespace }` entry to `infra-appset.yaml`.
 
-3. Objects without ArgoCD tracking (no instance label and no tracking annotation):
+## Migration history
 
-   ```bash
-   for ns in apps infra kube-system obs; do
-     echo "== $ns"
-     kubectl -n "$ns" get deploy,sts,ds,svc,ingress,pvc,cm \
-       -o 'custom-columns=KIND:.kind,NAME:.metadata.name,INSTANCE:.metadata.labels.app\.kubernetes\.io/instance,TRACKING:.metadata.annotations.argocd\.argoproj\.io/tracking-id' \
-       --no-headers | awk '$3=="<none>" && $4=="<none>"'
-   done
-   ```
-
-   Expected and fine: `kube-root-ca.crt` in every namespace, the ArgoCD components in `infra`
-   (installed by Terraform), and k3s system objects in `kube-system` (traefik, coredns,
-   metrics-server, local-path-provisioner). Anything else in `apps` is a real orphan; review it
-   before deleting.
-
-4. Leftover IngressRoutes and monitors. Each one belongs to a current app:
-
-   ```bash
-   kubectl get ingressroute,podmonitor,servicemonitor -A
-   ```
-
-5. PVs. Every PV is `Bound` and `Retain`; this prints only the header:
-
-   ```bash
-   kubectl get pv -o 'custom-columns=NAME:.metadata.name,CLAIM:.spec.claimRef.name,STATUS:.status.phase,POLICY:.spec.persistentVolumeReclaimPolicy' | grep -v -E 'Bound +Retain$'
-   ```
-
-6. Orphan local-path folders (folders without a matching PV). Folder names start with the PV name,
-   so only entries that match no current PV are leftovers; check one before removing it:
-
-   ```bash
-   comm -23 <(sudo ls /var/lib/rancher/k3s/storage | sort) <(kubectl get pv -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}' | sort)
-   ```
-
-7. Optional, once the backups are no longer needed:
-
-   ```bash
-   rm -rf ~/homelab-migration-2026-12-01
-   ```
+The move to this layout was completed on 2026-12-01 (merge `7082885`, cleanup done). The full
+plan, the post-switch verification and the findings are in the git history of this file
+(`62c3a92`). Lesson learned: before deleting or renaming an ApplicationSet, confirm it has
+`preserveResourcesOnDeletion: true` and every PV is `Retain` (see
+[../docs/argocd-operating-model.md](../docs/argocd-operating-model.md)).

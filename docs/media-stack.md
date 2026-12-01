@@ -61,15 +61,15 @@ Validation: each media app mounts the same underlying media root with correct su
 
 ## Phase 1: GitOps Scaffolding
 - [x] Create app directories:
-  - `gitops/apps/qbittorrent`
-  - `gitops/apps/prowlarr`
-  - `gitops/apps/sonarr`
-  - `gitops/apps/radarr`
-  - `gitops/apps/lidarr`
-  - `gitops/apps/bazarr`
+  - `gitops/homelab-apps/qbittorrent`
+  - `gitops/homelab-apps/prowlarr`
+  - `gitops/homelab-apps/sonarr`
+  - `gitops/homelab-apps/radarr`
+  - `gitops/homelab-apps/lidarr`
+  - `gitops/homelab-apps/bazarr`
 Validation: each app folder has `kustomization.yaml`, `deploy.yaml`, `svc.yaml`, PVC/PV files as needed.
 
-- [x] Add new media apps to the catalog (`gitops/clusters/prod/apps-appset.yaml` picks up every `gitops/apps/<app>/`).
+- [x] Add new media apps to the catalog (`gitops/clusters/prod/apps-appset.yaml` picks up every `gitops/homelab-apps/<app>/`).
 Validation: ArgoCD `prod-root` sync includes all media app resources.
 
 - [x] Create secrets placeholders (no plaintext creds in repo).
@@ -200,7 +200,7 @@ Validation: each runbook is tested once in dry run.
 
 ## Phase 10: Tdarr
 - [x] Add `Tdarr` GitOps manifests with private-only access on `tdarr.home.arpa`.
-Validation: `Tdarr` resources exist under `gitops/apps/tdarr`, are picked up by `gitops/clusters/prod/apps-appset.yaml`, and expose only the internal hostname.
+Validation: `Tdarr` resources exist under `gitops/homelab-apps/tdarr`, are picked up by `gitops/clusters/prod/apps-appset.yaml`, and expose only the internal hostname.
 
 - [ ] Configure initial Tdarr library mappings and a safe first plugin stack.
 Validation: at least one test library scans successfully and a non-destructive health check or cleanup rule runs on a small sample set.

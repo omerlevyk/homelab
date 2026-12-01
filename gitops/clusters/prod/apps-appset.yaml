@@ -13,9 +13,9 @@ spec:
         repoURL: https://gitlab.com/omerlevyk/homelab.git
         revision: main
         directories:
-          - path: gitops/apps/*
+          - path: gitops/homelab-apps/*
           # Not deployed. Remove this entry to deploy it.
-          - path: gitops/apps/vaultwarden
+          - path: gitops/homelab-apps/vaultwarden
             exclude: true
   template:
     metadata:

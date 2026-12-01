@@ -31,13 +31,13 @@ It owns only:
 - ArgoCD self-management resources under `gitops/clusters/argocd`
 - shared bootstrap resources that must exist before normal child apps (`gitops/clusters/prod/namespaces.yaml`)
 - the two ApplicationSets that generate the child apps:
-  - `homelab-apps` (`gitops/clusters/prod/apps-appset.yaml`): git directory generator, one app per `gitops/apps/<name>/`
-  - `homelab-infra` (`gitops/clusters/prod/infra-appset.yaml`): list generator, one app per listed `gitops/infra/<name>/`
+  - `homelab-apps` (`gitops/clusters/prod/apps-appset.yaml`): git directory generator, one app per `gitops/homelab-apps/<name>/`
+  - `homelab-infra` (`gitops/clusters/prod/infra-appset.yaml`): list generator, one app per listed `gitops/homelab-infra/<name>/`
 - shared CRD/bootstrap layers that are intentionally managed at the root level:
-  `gitops/infra/prometheus-operator-crds` and the `kube-prometheus-stack` Application in
-  `gitops/infra/kube-prometheus-stack`
+  `gitops/homelab-infra/prometheus-operator-crds` and the `kube-prometheus-stack` Application in
+  `gitops/homelab-infra/kube-prometheus-stack`
 
-It should not directly own ordinary app workloads from `gitops/apps/*`.
+It should not directly own ordinary app workloads from `gitops/homelab-apps/*`.
 
 ## What Child Applications Own
 
@@ -70,7 +70,7 @@ Each child app owns:
 - prune behavior
 - diff/health visibility
 - rollback history
-- its own manifests in `gitops/apps/<name>` or `gitops/infra/<name>`
+- its own manifests in `gitops/homelab-apps/<name>` or `gitops/homelab-infra/<name>`
 
 ## Repo Layout
 
@@ -85,10 +85,10 @@ gitops/clusters/
     infra-appset.yaml
   argocd/
 
-gitops/apps/
+gitops/homelab-apps/
   <app>/
 
-gitops/infra/
+gitops/homelab-infra/
   autokuma/
   cloudflared/
   kube-prometheus-stack/
@@ -98,8 +98,8 @@ gitops/infra/
 ```
 
 Rule:
-- add new apps as a `gitops/apps/<name>/` folder; `homelab-apps` creates the child app
-- add new infra as a `gitops/infra/<name>/` folder plus an entry in `infra-appset.yaml`
+- add new apps as a `gitops/homelab-apps/<name>/` folder; `homelab-apps` creates the child app
+- add new infra as a `gitops/homelab-infra/<name>/` folder plus an entry in `infra-appset.yaml`
 - do not add normal app workload directories directly back into `gitops/clusters/prod/kustomization.yaml`
 
 ## Sync Waves
@@ -146,8 +146,8 @@ Use child applications when:
 ## Change Workflow
 
 When adding a new app:
-1. Create `gitops/apps/<name>/` with a `kustomization.yaml` (namespace `apps`).
-   For infra, create `gitops/infra/<name>/` and add `{ name, namespace }` to `infra-appset.yaml`.
+1. Create `gitops/homelab-apps/<name>/` with a `kustomization.yaml` (namespace `apps`).
+   For infra, create `gitops/homelab-infra/<name>/` and add `{ name, namespace }` to `infra-appset.yaml`.
 2. Commit and push; the ApplicationSet creates the child app (no root sync needed for apps).
 3. Verify the new child app becomes `Healthy` and `Synced`.
 

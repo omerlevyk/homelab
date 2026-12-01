@@ -38,10 +38,10 @@ Status rule: check the box only when the validation line under that task is true
   transcoded and replaced successfully.
 
 - [x] Organize the files in the repo.
-  Done 2026-12-01: one layout (`gitops/apps/<app>/`, `gitops/infra/<name>/`, ApplicationSets
+  Done 2026-12-01: one layout (`gitops/homelab-apps/<app>/`, `gitops/homelab-infra/<name>/`, ApplicationSets
   `homelab-apps` / `homelab-infra`), `app-deployments` and the `app-networking` chart removed, merged into
   `main` (`7082885`); see `gitops/README.md`. Stale doc links removed; `docs/README.md` indexes every doc.
-  Still open: patch `homelab-root` to `main`, delete branch `new-layout`, Phase 12 orphan cleanup.
+  Root app back on `main`, Phase 12 cleanup done. Still open: delete branch `new-layout`.
   Validation: one clear layout for app manifests (`gitops/apps` vs `gitops/app-deployments` vs the
   `app-networking` chart), stale docs are archived or removed, and `docs/README.md` indexes every doc.
 

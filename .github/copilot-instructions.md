@@ -9,10 +9,10 @@ ownership, and call out availability or data risks.
 - `terraform/` bootstraps namespaces, ArgoCD, and optional Cloudflare
   tunnel/DNS resources. Run Terraform commands from this directory.
 - `gitops/` is the desired state reconciled by ArgoCD.
-- `gitops/apps/<app>/` and `gitops/infra/<component>/` hold Kustomize-managed
+- `gitops/homelab-apps/<app>/` and `gitops/homelab-infra/<component>/` hold Kustomize-managed
   workloads (one folder per ArgoCD Application).
 - `gitops/clusters/prod/` is the root/bootstrap layer applied by `homelab-root`.
-  Its `apps-appset.yaml` (git directory generator on `gitops/apps/*`) and
+  Its `apps-appset.yaml` (git directory generator on `gitops/homelab-apps/*`) and
   `infra-appset.yaml` (list generator) define the application catalog; keep
   the root thin. `gitops/clusters/argocd/` holds ArgoCD self-management.
 - `docs/` records architecture and operating decisions. Read
@@ -27,10 +27,10 @@ ownership, and call out availability or data risks.
   ConfigMap/Secret references unless all consumers are updated together.
 - Add each new file to its owning `kustomization.yaml`. Do not place ordinary
   application resources directly in `gitops/clusters/prod/kustomization.yaml`.
-- A new app is a `gitops/apps/<name>/` folder with a `kustomization.yaml`
+- A new app is a `gitops/homelab-apps/<name>/` folder with a `kustomization.yaml`
   (namespace `apps`); `apps-appset.yaml` picks it up with no catalog edit. To
   keep a folder undeployed, add an `exclude` entry to that generator.
-  A new infra component is a `gitops/infra/<name>/` folder plus a
+  A new infra component is a `gitops/homelab-infra/<name>/` folder plus a
   `{ name, namespace }` entry in `gitops/clusters/prod/infra-appset.yaml`.
 - Keep namespaces explicit where nearby manifests do. Cluster-scoped resources
   must not receive a namespace.
@@ -67,7 +67,7 @@ ownership, and call out availability or data risks.
 - For Terraform edits, run `terraform fmt -check` and, after initialization,
   `terraform validate` from `terraform/`.
 - For GitOps edits, render the affected Kustomize entry point when tooling is
-  available, for example `kubectl kustomize gitops/apps/<app>`. Check that every
+  available, for example `kubectl kustomize gitops/homelab-apps/<app>`. Check that every
   referenced file, ApplicationSet path, namespace, and resource name exists.
 - Keep YAML two-space indented and consistent with surrounding manifests. Avoid
   unrelated reformatting and generated-file churn; mention assumptions and any

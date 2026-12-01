@@ -14,11 +14,11 @@
 
 | Document | Description |
 |----------|-------------|
-| [../gitops/README.md](../gitops/README.md) | GitOps layout, ArgoCD wiring, and the 2026-12 layout migration plan and findings |
-| [../gitops/infra/autokuma/README.md](../gitops/infra/autokuma/README.md) | AutoKuma: Uptime Kuma monitors from git |
-| [../gitops/infra/cloudflared/README.md](../gitops/infra/cloudflared/README.md) | Cloudflare Tunnel connector |
-| [../gitops/infra/kube-prometheus-stack/README.md](../gitops/infra/kube-prometheus-stack/README.md) | Prometheus and Grafana (`obs` namespace) |
-| [../gitops/apps/vaultwarden/README.md](../gitops/apps/vaultwarden/README.md) | Vaultwarden (not deployed) |
+| [../gitops/README.md](../gitops/README.md) | GitOps layout and ArgoCD wiring (migration history in git, `62c3a92`) |
+| [../gitops/homelab-infra/autokuma/README.md](../gitops/homelab-infra/autokuma/README.md) | AutoKuma: Uptime Kuma monitors from git |
+| [../gitops/homelab-infra/cloudflared/README.md](../gitops/homelab-infra/cloudflared/README.md) | Cloudflare Tunnel connector |
+| [../gitops/homelab-infra/kube-prometheus-stack/README.md](../gitops/homelab-infra/kube-prometheus-stack/README.md) | Prometheus and Grafana (`obs` namespace) |
+| [../gitops/homelab-apps/vaultwarden/README.md](../gitops/homelab-apps/vaultwarden/README.md) | Vaultwarden (not deployed) |
 | [../terraform/README.md](../terraform/README.md) | Terraform bootstrap: namespaces, ArgoCD, Cloudflare |
 
 Completed and superseded documents (job tracker, AdGuard removal plan, archive) were removed;

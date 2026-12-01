@@ -75,7 +75,7 @@ Hypervisor Host
 ### 3.3 App Hostnames
 - Every app is `<app>.omerlevy03.com`. A wildcard tunnel route and a proxied wildcard DNS record send all
   names to Traefik.
-- Each app sets its host in its own `ingress.yaml` under `gitops/apps/<app>/`.
+- Each app sets its host in its own `ingress.yaml` under `gitops/homelab-apps/<app>/`.
 - Cloudflare Access apps must use the **Public hostname** destination type. A more specific hostname wins over
   the wildcard.
 
