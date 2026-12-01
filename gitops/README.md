@@ -168,7 +168,7 @@ host). The `kubectl diff` in Phase 9 is the final check.
 
 | Topic | Decision |
 |---|---|
-| Rollout | Phase 1 safety commit on `main`; everything else on branch `new-layout`; test by patching the live `homelab-root` to the branch; merge afterwards. |
+| Rollout | Everything on branch `new-layout` (no commit on `main`); test by patching the live `homelab-root` to the branch; merge afterwards. |
 | ApplicationSet names | New names `homelab-apps` and `homelab-infra`. The old `prod-apps` / `app-deployments` are deleted, not edited in place, so old and new never share a name and rollback to `main` restores the old ones cleanly. |
 | Application names | Unchanged (`bazarr`, `homepage`, ...). The new ApplicationSets adopt the live resources. |
 | Reference render | `helm template` of `charts/app-networking` with `values/apps-values.yaml` is the source for the new per-app `svc.yaml` / `ingress.yaml` / `pvc-*.yaml` (clean manifests, no server fields). `kubectl diff -k` against the live cluster is the check, not the source. |
