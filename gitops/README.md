@@ -792,31 +792,123 @@ Order matters: `main` must hold the new layout before `homelab-root` reads it.
 - Privileged Jellyfin container.
 - Namespaces owned by both Terraform and `namespaces.yaml`.
 
+### Post-switch verification (on the server, read-only)
 
+Run after `homelab-root` points at `new-layout`. Each step lists the pass condition.
 
+1. Point at the Phase 0 backup folder:
 
+   ```bash
+   export MIG=~/homelab-migration-2026-12-01
+   ```
 
-commandes:
-kubectl -n infra get applications -o 'custom-columns=NAME:.metadata.name,FINALIZERS:.metadata.finalizers'
+2. Root app is on the branch. Expect `new-layout gitops/clusters/prod`:
 
-git clone --depth 1 -b new-layout https://gitlab.com/omerlevyk/homelab.git /tmp/homelab-new-layout
-cd /tmp/homelab-new-layout
-kubectl kustomize gitops/clusters/prod > /dev/null && echo "clusters/prod renders"
-for d in gitops/apps/*/; do [ "$(basename "$d")" = vaultwarden ] && continue; echo "== $d"; kubectl diff -k "$d"; done
-for c in autokuma uptime-kuma cloudflared traefik-dashboard; do echo "== $c"; kubectl diff -k "gitops/infra/$c"; done
+   ```bash
+   kubectl -n infra get application homelab-root -o jsonpath='{.spec.source.targetRevision} {.spec.source.path}{"\n"}'
+   ```
 
-kubectl -n infra patch application homelab-root --type merge \
-  -p '{"spec":{"source":{"targetRevision":"new-layout","path":"gitops/clusters/prod"}}}'
-kubectl -n infra get applications,applicationsets -w
+3. ApplicationSets. Expect only `homelab-apps` and `homelab-infra`, with no error conditions:
 
-# Verify:
-kubectl -n infra get applications | tail -n +2 | wc -l      # expect 21
-kubectl -n infra get applications                            # all Synced / Healthy
-diff <(kubectl -n apps get pvc -o 'custom-columns=NAME:.metadata.name,CREATED:.metadata.creationTimestamp,VOLUME:.spec.volumeName') "$MIG/pvc-before.txt"
-diff <(kubectl -n apps get pods -o 'custom-columns=NAME:.metadata.name,RESTARTS:.status.containerStatuses[*].restartCount,START:.status.startTime') "$MIG/pods-before.txt"
+   ```bash
+   kubectl -n infra get applicationsets
+   kubectl -n infra describe applicationset homelab-apps | tail -n 20
+   kubectl -n infra describe applicationset homelab-infra | tail -n 20
+   ```
 
+4. Applications. Expect 21, all `Synced` / `Healthy`, every one on `new-layout`, owner
+   `homelab-apps`, `homelab-infra` or none (the 2 root-owned apps). The `grep` must print nothing:
 
+   ```bash
+   kubectl -n infra get applications --no-headers | wc -l
+   kubectl -n infra get applications -o 'custom-columns=NAME:.metadata.name,OWNER:.metadata.ownerReferences[0].name,REV:.spec.source.targetRevision,PATH:.spec.source.path,SYNC:.status.sync.status,HEALTH:.status.health.status'
+   kubectl -n infra get applications --no-headers | grep -E 'app-networking|landingpage-public|prod-apps'
+   ```
 
-# Rollback:
-kubectl -n infra patch application homelab-root --type merge \
-  -p '{"spec":{"source":{"targetRevision":"main","path":"gitops/clusters/prod"}}}'
+5. Data is safe (most important). Both diffs empty; every PV `Bound` and `Retain`. If
+   `pv-before.txt` was saved before the PVs were set to `Retain`, only the RECLAIM POLICY and AGE
+   columns may differ:
+
+   ```bash
+   diff <(kubectl -n apps get pvc -o 'custom-columns=NAME:.metadata.name,CREATED:.metadata.creationTimestamp,VOLUME:.spec.volumeName') "$MIG/pvc-before.txt"
+   diff <(kubectl get pv -o wide) "$MIG/pv-before.txt"
+   kubectl get pv -o 'custom-columns=NAME:.metadata.name,CLAIM:.spec.claimRef.name,STATUS:.status.phase,POLICY:.spec.persistentVolumeReclaimPolicy'
+   ```
+
+6. No restarts or rollouts. Empty diff (only pods that were already restarting before may differ):
+
+   ```bash
+   diff <(kubectl -n apps get pods -o 'custom-columns=NAME:.metadata.name,RESTARTS:.status.containerStatuses[*].restartCount,START:.status.startTime') "$MIG/pods-before.txt"
+   ```
+
+7. Workloads are up. Every Deployment `READY 1/1`; the last command prints nothing:
+
+   ```bash
+   kubectl -n apps get deploy
+   kubectl -n infra get deploy
+   kubectl -n kube-system get ingressroute
+   kubectl get pods -A --field-selector=status.phase!=Running,status.phase!=Succeeded
+   ```
+
+8. New apps adopted the existing objects. Each command prints the app name (e.g. `bazarr`):
+
+   ```bash
+   kubectl -n apps get svc bazarr -o jsonpath='{.metadata.labels.app\.kubernetes\.io/instance}{.metadata.annotations.argocd\.argoproj\.io/tracking-id}{"\n"}'
+   kubectl -n apps get pvc bazarr-config-pvc -o jsonpath='{.metadata.labels.app\.kubernetes\.io/instance}{.metadata.annotations.argocd\.argoproj\.io/tracking-id}{"\n"}'
+   kubectl -n apps get ingress landingpage -o jsonpath='{.metadata.labels.app\.kubernetes\.io/instance}{.metadata.annotations.argocd\.argoproj\.io/tracking-id}{"\n"}'
+   ```
+
+9. Ingress and Homepage annotations. All hosts listed, groups right (Media / Applications);
+   `landingpage-public` stays listed until Phase 12:
+
+   ```bash
+   kubectl -n apps get ingress -o 'custom-columns=NAME:.metadata.name,HOSTS:.spec.rules[*].host,GROUP:.metadata.annotations.gethomepage\.dev/group'
+   ```
+
+10. Traefik routes each host (direct to the node, skips Cloudflare Access). Any code except `404`
+    or `000` is fine. For `homepage`, `cv` and `uptime-kuma`, use the hosts from step 9:
+
+    ```bash
+    curl -s -o /dev/null -w "bazarr %{http_code}\n"         -H "Host: bazarr.omerlevy03.com"         http://127.0.0.1/
+    curl -s -o /dev/null -w "home-assistant %{http_code}\n" -H "Host: home-assistant.omerlevy03.com" http://127.0.0.1/
+    curl -s -o /dev/null -w "jellyfin %{http_code}\n"       -H "Host: jellyfin.omerlevy03.com"       http://127.0.0.1/
+    curl -s -o /dev/null -w "lidarr %{http_code}\n"         -H "Host: lidarr.omerlevy03.com"         http://127.0.0.1/
+    curl -s -o /dev/null -w "overseerr %{http_code}\n"      -H "Host: overseerr.omerlevy03.com"      http://127.0.0.1/
+    curl -s -o /dev/null -w "prowlarr %{http_code}\n"       -H "Host: prowlarr.omerlevy03.com"       http://127.0.0.1/
+    curl -s -o /dev/null -w "qbittorrent %{http_code}\n"    -H "Host: qbittorrent.omerlevy03.com"    http://127.0.0.1/
+    curl -s -o /dev/null -w "radarr %{http_code}\n"         -H "Host: radarr.omerlevy03.com"         http://127.0.0.1/
+    curl -s -o /dev/null -w "sonarr %{http_code}\n"         -H "Host: sonarr.omerlevy03.com"         http://127.0.0.1/
+    curl -s -o /dev/null -w "tdarr %{http_code}\n"          -H "Host: tdarr.omerlevy03.com"          http://127.0.0.1/
+    curl -s -o /dev/null -w "argocd %{http_code}\n"         -H "Host: argocd.omerlevy03.com"         http://127.0.0.1/
+    curl -s -o /dev/null -w "studionsl %{http_code}\n"      -H "Host: studionsl.com"                 http://127.0.0.1/
+    ```
+
+11. Through Cloudflare, end to end. Expect `200` (`302` to the Access login is fine for private
+    hosts):
+
+    ```bash
+    curl -s -o /dev/null -w "studionsl public %{http_code}\n" https://studionsl.com/
+    curl -s -o /dev/null -w "argocd public %{http_code}\n"    https://argocd.omerlevy03.com/
+    ```
+
+12. Monitoring. No errors in the AutoKuma logs; Prometheus targets all up, including
+    `podMonitor/infra/cloudflared/0`:
+
+    ```bash
+    kubectl -n apps logs deploy/autokuma --tail=30
+    kubectl -n apps logs deploy/uptime-kuma --tail=30
+    kubectl -n obs get pods
+    kubectl -n infra get podmonitor
+    ```
+
+13. In the browser: Homepage shows all tiles in the right groups; Uptime Kuma monitors are all green.
+
+Pass: step 4 shows 21 apps Synced/Healthy, the step 5 PVC diff and step 6 pods diff are empty, and
+step 10 has no `404`. Then soak about 24 hours and continue with Phase 11.
+
+Rollback (only `targetRevision` changes, the path is the same on both branches):
+
+```bash
+kubectl -n infra patch application homelab-root --type merge -p '{"spec":{"source":{"targetRevision":"main"}}}'
+```
+ 

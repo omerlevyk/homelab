@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: homelab-apps
+  namespace: infra
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  syncPolicy:
+    preserveResourcesOnDeletion: true
+  generators:
+    - git:
+        repoURL: https://gitlab.com/omerlevyk/homelab.git
+        revision: new-layout
+        directories:
+          - path: gitops/apps/*
+          # Not deployed. Remove this entry to deploy it.
+          - path: gitops/apps/vaultwarden
+            exclude: true
+  template:
+    metadata:
+      name: '{{ .path.basename }}'
+      namespace: infra
+    spec:
+      project: default
+      destination:
+        namespace: apps
+        server: https://kubernetes.default.svc
+      source:
+        repoURL: https://gitlab.com/omerlevyk/homelab.git
+        targetRevision: new-layout
+        path: '{{ .path.path }}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=false
+        retry:
+          limit: 5
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m
