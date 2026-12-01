@@ -154,10 +154,10 @@ happens once, in Phase 10, by pointing `homelab-root` at the branch.
 
 | Phase | Status |
 |---|---|
-| 0 Preparation | Open (live, read-only checks + backups; the finalizer check is now mandatory) |
+| 0 Preparation | Done on the server (2026-12-01). Reference render skipped: the repo is not on the server |
 | 1 Safety commit on `main` | Not done on `main`. PVC/PV `Prune=false,Delete=false` moved to the branch; `preserveResourcesOnDeletion` is on the new ApplicationSets only. The old ones stay safe as long as their Applications have no `resources-finalizer` (Phase 0). |
 | 2-8 Repo changes | Done on branch `new-layout` |
-| 9 Offline validation | Done offline (renders, stale refs, revisions). Open: `kubectl diff` against `homeserver` |
+| 9 Offline validation | Done offline (renders, stale refs, revisions). Open: on the server, `kubectl diff` against `homeserver` and the `cluster/prod` render (CRD URLs are blocked on the work laptop) |
 | 10-12 Live switch, merge, cleanup | Open |
 
 No `helm` was available, so the per-app Service/Ingress/PVC files were written from the chart
@@ -225,16 +225,16 @@ host). The `kubectl diff` in Phase 9 is the final check.
 
 ### Phase 0 - Preparation (no repo change)
 
-All commands are bash, run from the repo root. Keep all outputs in a backup folder outside the
-repo (`$MIG` below):
+All commands are bash and run on the server, which has the `homeserver` context but no copy of
+the repo. Keep all outputs in a backup folder (`$MIG` below):
 
 ```bash
 export MIG=~/homelab-migration-$(date +%F)
 mkdir -p "$MIG"
 ```
 
-- [ ] Confirm the context: `kubectl config current-context` must print `homeserver`.
-- [ ] Record the live state:
+- [x] Confirm the context: `kubectl config current-context` must print `homeserver`.
+- [x] Record the live state:
 
   ```bash
   kubectl -n infra get applications -o wide > "$MIG/apps-before.txt"
@@ -246,8 +246,8 @@ mkdir -p "$MIG"
   kubectl -n apps get pvc -o 'custom-columns=NAME:.metadata.name,CREATED:.metadata.creationTimestamp,VOLUME:.spec.volumeName' > "$MIG/pvc-before.txt"
   ```
 
-- [ ] Expect 23 Applications and 2 ApplicationSets (`prod-apps`, `app-deployments`).
-- [ ] Check finalizers. Every generated Application must have none:
+- [x] Expect 23 Applications and 2 ApplicationSets (`prod-apps`, `app-deployments`).
+- [x] Check finalizers. Every generated Application must have none:
 
   ```bash
   kubectl -n infra get applications -o 'custom-columns=NAME:.metadata.name,FINALIZERS:.metadata.finalizers'
@@ -260,7 +260,7 @@ mkdir -p "$MIG"
   ```bash
   kubectl -n infra patch application <name> --type merge -p '{"metadata":{"finalizers":[]}}'
   ```
-- [ ] Record the ArgoCD version and the tracking method:
+- [x] Record the ArgoCD version and the tracking method:
 
   ```bash
   kubectl -n infra get deploy argocd-server -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'
@@ -269,9 +269,9 @@ mkdir -p "$MIG"
 
   Empty means the default (`label` before v3.0, `annotation` from v3.0). Both work for adoption
   because Application names do not change.
-- [ ] Confirm vaultwarden is not running: `kubectl -n apps get deploy vaultwarden` must return
+- [x] Confirm vaultwarden is not running: `kubectl -n apps get deploy vaultwarden` must return
   `NotFound`.
-- [ ] Set every dynamic PV to `Retain` (live change, needs approval). Static `media-pv` is already
+- [x] Set every dynamic PV to `Retain` (live change, needs approval). Static `media-pv` is already
   `Retain`:
 
   ```bash
@@ -281,11 +281,12 @@ mkdir -p "$MIG"
   ```
 
   PVs are not in git, so this causes no drift.
-- [ ] Back up the stateful data that matters most: Uptime Kuma (`uptime-kuma-data` PVC),
+- [x] Back up the stateful data that matters most: Uptime Kuma (`uptime-kuma-data` PVC),
   Home Assistant (`home-assistant-config-pvc`), the `*arr` config PVCs. Find each host path with
   `kubectl get pv <pv> -o jsonpath='{.spec.hostPath.path}{.spec.local.path}'` and `tar` it on
   `homeserver2`.
-- [ ] Make the reference render (requires `helm`):
+- [ ] Skipped (the repo is not on the server). The Phase 9 `kubectl diff` replaces it.
+  Make the reference render (requires `helm` and the old chart from `main`):
 
   ```bash
   helm template app-networking gitops/charts/app-networking -f gitops/values/apps-values.yaml --namespace apps > "$MIG/app-networking-render.yaml"
@@ -668,7 +669,17 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
 - [ ] Compare against the reference render: for each of the 10 apps, the Service, Ingress and PVC
   in `kubectl kustomize gitops/apps/<app>` equal the Phase 1 render, except the `Prune=false`
   annotation is gone from Service and Ingress.
-- [ ] Live diff (server-side dry run, read-only):
+- [ ] Live checks on the server. The repo is not there, so use a temporary shallow clone of the
+  branch (if the repo is private, clone with a read-only GitLab deploy token):
+
+  ```bash
+  git clone --depth 1 -b new-layout https://gitlab.com/omerlevyk/homelab.git /tmp/homelab-new-layout
+  cd /tmp/homelab-new-layout
+  kubectl kustomize gitops/cluster/prod > /dev/null && echo "cluster/prod renders"
+  ```
+
+  The server can reach raw.githubusercontent.com, so this also checks the CRD URLs.
+- [ ] Live diff (server-side dry run, read-only), from `/tmp/homelab-new-layout`:
 
   ```bash
   for d in gitops/apps/*/; do [ "$(basename "$d")" = vaultwarden ] && continue; echo "== $d"; kubectl diff -k "$d"; done
@@ -677,7 +688,8 @@ same hosts to the same Service until Phase 12. Traefik handles this without impa
 
   Allowed diffs: ArgoCD tracking label/annotation, `kubectl.kubernetes.io/last-applied-configuration`,
   and the removed `Prune=false` on Services/Ingresses. Anything in `spec` (ports, selectors,
-  hosts, PVC size, `claimName`) is a stop.
+  hosts, PVC size, `claimName`) is a stop. `kubectl diff` exits `1` when it finds a diff, which
+  is not an error. Remove the clone afterwards: `rm -rf /tmp/homelab-new-layout`.
 - [x] Push the branch: `git push -u origin new-layout`. Nothing live reads it yet.
 
 ### Phase 10 - Live switch (needs approval)
