@@ -27,7 +27,7 @@ spec:
         server: https://kubernetes.default.svc
       source:
         repoURL: https://gitlab.com/omerlevyk/homelab.git
-        targetRevision: new-layout
+        targetRevision: main
         path: 'gitops/infra/{{ .name }}'
       syncPolicy:
         automated:

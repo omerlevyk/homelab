@@ -11,7 +11,7 @@ spec:
   generators:
     - git:
         repoURL: https://gitlab.com/omerlevyk/homelab.git
-        revision: new-layout
+        revision: main
         directories:
           - path: gitops/apps/*
           # Not deployed. Remove this entry to deploy it.
@@ -28,7 +28,7 @@ spec:
         server: https://kubernetes.default.svc
       source:
         repoURL: https://gitlab.com/omerlevyk/homelab.git
-        targetRevision: new-layout
+        targetRevision: main
         path: '{{ .path.path }}'
       syncPolicy:
         automated:
