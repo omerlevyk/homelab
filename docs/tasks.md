@@ -29,14 +29,6 @@ Status rule: check the box only when the validation line under that task is true
   returns nothing), including `podMonitor/infra/cloudflared/0`; the Grafana Prometheus data source test
   passes; the Cluster, Node Exporter and cloudflared dashboards show data; Grafana settings survive a pod restart.
 
-- [ ] Setup Notification server: ( in `Uptime Kuma` and `Overseerr` and other obs).
-  Validation: a new request and an approval each send a Telegram message; the bot token is stored only in
-  Overseerr settings, not in git.
-
-- [ ] Set up `Tdarr`.
-  Validation: the media libraries are added, transcode plugins are configured, and one test file is
-  transcoded and replaced successfully.
-
 - [x] Organize the files in the repo.
   Done 2026-12-01: one layout (`gitops/homelab-apps/<app>/`, `gitops/homelab-infra/<name>/`, ApplicationSets
   `homelab-apps` / `homelab-infra`), `app-deployments` and the `app-networking` chart removed, merged into
@@ -45,6 +37,13 @@ Status rule: check the box only when the validation line under that task is true
   Validation: one clear layout for app manifests (`gitops/apps` vs `gitops/app-deployments` vs the
   `app-networking` chart), stale docs are archived or removed, and `docs/README.md` indexes every doc.
 
+- [ ] Setup Notification server: ( in `Uptime Kuma` and `Overseerr` and other obs).
+  Validation: a new request and an approval each send a Telegram message; the bot token is stored only in
+  Overseerr settings, not in git.
+
+- [ ] Set up `Tdarr`.
+  Validation: the media libraries are added, transcode plugins are configured, and one test file is
+  transcoded and replaced successfully.
 
 ---
 
