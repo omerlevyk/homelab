@@ -43,17 +43,18 @@ gitops/
 │   ├── sonarr/
 │   ├── tdarr/
 │   └── vaultwarden/
-├── homelab-infra/                   # Cluster infrastructure
-│   ├── autokuma/                    # moved from apps/autokuma/
-│   ├── cloudflared/                 # unchanged (already infra/cloudflared/)
+├── homelab-infra/                   # Cluster infrastructure (infra-appset components are Helm charts)
+│   ├── autokuma/                    # templates/configmap-monitors.yaml: monitors (namespaces from global)
+│   ├── cloudflared/
+│   │   ├── Chart.yaml
 │   │   ├── README.md
-│   │   ├── deploy.yaml
-│   │   ├── kustomization.yaml
-│   │   └── podmonitor.yaml
-│   ├── kube-prometheus-stack/       # moved from obs/; root-owned (not in infra-appset)
-│   ├── prometheus-operator-crds/    # moved from obs/; root-owned (not in infra-appset)
-│   ├── traefik-dashboard/           # moved from kube-system/traefik-dashboard/
-│   └── uptime-kuma/                 # moved from apps/uptime-kuma/
+│   │   └── templates/
+│   │       ├── deployment.yaml
+│   │       └── podmonitor.yaml
+│   ├── kube-prometheus-stack/       # root-owned (not in infra-appset)
+│   ├── prometheus-operator-crds/    # root-owned (not in infra-appset)
+│   ├── traefik-dashboard/           # IngressRoute, host traefik.<global.domain>
+│   └── uptime-kuma/
 └── values/                          # Shared Helm values for chart-based apps
     ├── global-values.yaml           # global.domain, timezone, ingressClassName, namespaces, revisionHistoryLimit
     ├── infra-values.yaml            # infra catalog: infra.<name>.{enabled,namespace,containers}
@@ -96,8 +97,11 @@ homelab-root -> clusters/prod/
   Keep the Deployment selector (`app: <name>`) and PVC names/specs unchanged when converting an app.
 - Disabling an app: set `enabled: false` in `apps-values.yaml`. The Application is deleted, but its
   workloads and PVCs keep running (`preserveResourcesOnDeletion: true`); scale or delete them by hand.
-- Adding infra: create `homelab-infra/<name>/` and add `infra.<name>` with `enabled: true` and its
-  `namespace` (a key of `global.namespaces`) to `values/infra-values.yaml`. `enabled: false` turns it off (workloads stay, as for apps).
+- Adding infra: create a Helm chart `homelab-infra/<name>/` (`Chart.yaml`, `templates/`) and add
+  `infra.<name>` with `enabled: true`, its `namespace` (a key of `global.namespaces`) and its
+  `containers` images to `values/infra-values.yaml`. `infra-appset.yaml` renders it with
+  `values/global-values.yaml` then `values/infra-values.yaml` (images:
+  `infra.<name>.containers.<container>`). `enabled: false` turns it off (workloads stay, as for apps).
 
 ## Migration history
 

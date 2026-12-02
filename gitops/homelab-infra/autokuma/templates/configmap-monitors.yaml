@@ -1,8 +1,10 @@
+{{- $ns := .Values.global.namespaces }}
+{{- $apps := $ns.apps }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: autokuma-monitors
-  namespace: apps
+  name: {{ .Release.Name }}-monitors
+  namespace: {{ .Release.Namespace }}
 data:
   # Groups. The file name (without .json) is the AutoKuma ID used by parent_name.
   group-services.json: |
@@ -17,59 +19,59 @@ data:
   # Apps (gitops/homelab-apps)
   cv.json: |
     { "type": "http", "name": "CV", "parent_name": "group-services",
-      "url": "http://cv.apps.svc.cluster.local:8080/healthz" }
+      "url": "http://cv.{{ $apps }}.svc.cluster.local:8080/healthz" }
   landingpage.json: |
     { "type": "http", "name": "Landing page", "parent_name": "group-services",
-      "url": "http://landingpage.apps.svc.cluster.local:8080/" }
+      "url": "http://landingpage.{{ $apps }}.svc.cluster.local:8080/" }
   # TCP check: homepage rejects requests whose Host is not homepage.$host
   homepage.json: |
     { "type": "port", "name": "Homepage", "parent_name": "group-services",
-      "hostname": "homepage.apps.svc.cluster.local", "port": 3000 }
+      "hostname": "homepage.{{ $apps }}.svc.cluster.local", "port": 3000 }
   ollama.json: |
     { "type": "http", "name": "Ollama", "parent_name": "group-services",
-      "url": "http://ollama.apps.svc.cluster.local:11434/api/tags" }
+      "url": "http://ollama.{{ $apps }}.svc.cluster.local:11434/api/tags" }
   home-assistant.json: |
     { "type": "http", "name": "Home Assistant", "parent_name": "group-services",
-      "url": "http://home-assistant.apps.svc.cluster.local:8123/" }
+      "url": "http://home-assistant.{{ $apps }}.svc.cluster.local:8123/" }
 
   # Media (gitops/homelab-apps)
   jellyfin.json: |
     { "type": "http", "name": "Jellyfin", "parent_name": "group-media",
-      "url": "http://jellyfin.apps.svc.cluster.local:8096/health" }
+      "url": "http://jellyfin.{{ $apps }}.svc.cluster.local:8096/health" }
   overseerr.json: |
     { "type": "http", "name": "Overseerr", "parent_name": "group-media",
-      "url": "http://overseerr.apps.svc.cluster.local:5055/api/v1/status" }
+      "url": "http://overseerr.{{ $apps }}.svc.cluster.local:5055/api/v1/status" }
   qbittorrent.json: |
     { "type": "http", "name": "qBittorrent", "parent_name": "group-media",
-      "url": "http://qbittorrent.apps.svc.cluster.local:8080/" }
+      "url": "http://qbittorrent.{{ $apps }}.svc.cluster.local:8080/" }
   radarr.json: |
     { "type": "http", "name": "Radarr", "parent_name": "group-media",
-      "url": "http://radarr.apps.svc.cluster.local:7878/ping" }
+      "url": "http://radarr.{{ $apps }}.svc.cluster.local:7878/ping" }
   sonarr.json: |
     { "type": "http", "name": "Sonarr", "parent_name": "group-media",
-      "url": "http://sonarr.apps.svc.cluster.local:8989/ping" }
+      "url": "http://sonarr.{{ $apps }}.svc.cluster.local:8989/ping" }
   lidarr.json: |
     { "type": "http", "name": "Lidarr", "parent_name": "group-media",
-      "url": "http://lidarr.apps.svc.cluster.local:8686/ping" }
+      "url": "http://lidarr.{{ $apps }}.svc.cluster.local:8686/ping" }
   prowlarr.json: |
     { "type": "http", "name": "Prowlarr", "parent_name": "group-media",
-      "url": "http://prowlarr.apps.svc.cluster.local:9696/ping" }
+      "url": "http://prowlarr.{{ $apps }}.svc.cluster.local:9696/ping" }
   bazarr.json: |
     { "type": "http", "name": "Bazarr", "parent_name": "group-media",
-      "url": "http://bazarr.apps.svc.cluster.local:6767/" }
+      "url": "http://bazarr.{{ $apps }}.svc.cluster.local:6767/" }
 
   # Platform (infra / obs)
   argocd.json: |
     { "type": "http", "name": "ArgoCD", "parent_name": "group-infra",
-      "url": "http://argocd-server.infra.svc.cluster.local/healthz" }
+      "url": "http://argocd-server.{{ $ns.argocd }}.svc.cluster.local/healthz" }
   grafana.json: |
     { "type": "http", "name": "Grafana", "parent_name": "group-infra",
-      "url": "http://obs-grafana.obs.svc.cluster.local/api/health" }
+      "url": "http://obs-grafana.{{ $ns.obs }}.svc.cluster.local/api/health" }
   prometheus.json: |
     { "type": "http", "name": "Prometheus", "parent_name": "group-infra",
-      "url": "http://obs-kube-prometheus-stack-prometheus.obs.svc.cluster.local:9090/-/healthy" }
+      "url": "http://obs-kube-prometheus-stack-prometheus.{{ $ns.obs }}.svc.cluster.local:9090/-/healthy" }
 
   # Public end-to-end check (Cloudflare Tunnel -> Traefik -> landingpage, no Access login)
   studionsl.json: |
-    { "type": "http", "name": "studionsl.com", "parent_name": "group-studionsl",
-      "url": "https://studionsl.com/" }
+    { "type": "http", "name": "{{ index .Values.global "domain-nitzan" }}", "parent_name": "group-studionsl",
+      "url": "https://{{ index .Values.global "domain-nitzan" }}/" }

@@ -3,8 +3,9 @@
 # global-values.yaml, e.g. kubeSystem -> kube-system). enabled: false turns a component
 # off (its Application is deleted; workloads/PVCs stay because of preserveResourcesOnDeletion).
 # kube-prometheus-stack and prometheus-operator-crds are owned by homelab-root, not listed here.
-# Container images: infra.<name>.containers.<container name>.{repository,tag}. Not read by
-# the manifests yet (all Kustomize); keep them in sync with each deploy.yaml.
+# Every component is a Helm chart rendered with global-values.yaml and this file.
+# Container images: infra.<name>.containers.<container name>.{repository,tag}; this is
+# the only place a component image is set.
 infra:
   autokuma:
     enabled: true

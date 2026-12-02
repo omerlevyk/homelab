@@ -1,14 +1,14 @@
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
-  name: cloudflared
-  namespace: infra
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
   labels:
     release: obs
 spec:
   selector:
     matchLabels:
-      app: cloudflared
+      app: {{ .Release.Name }}
   podMetricsEndpoints:
     - port: metrics
       path: /metrics

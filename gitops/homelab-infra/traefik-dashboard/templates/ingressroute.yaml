@@ -1,20 +1,21 @@
+{{- $host := printf "traefik.%s" (required "global.domain is required" .Values.global.domain) }}
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
-  name: traefik-dashboard
-  namespace: kube-system
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
   annotations:
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: Networking
     gethomepage.dev/name: Traefik
     gethomepage.dev/icon: traefik.png
     gethomepage.dev/description: Ingress dashboard
-    gethomepage.dev/href: "https://traefik.omerlevy03.com/dashboard/"
+    gethomepage.dev/href: "https://{{ $host }}/dashboard/"
 spec:
   entryPoints:
     - web
   routes:
-    - match: Host(`traefik.omerlevy03.com`)
+    - match: Host(`{{ $host }}`)
       kind: Rule
       services:
         - kind: TraefikService

@@ -1,21 +1,23 @@
+{{- $c := (index .Values.infra .Release.Name).containers }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: cloudflared
-  namespace: infra
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
 spec:
   replicas: 1
+  revisionHistoryLimit: {{ .Values.global.revisionHistoryLimit }}
   selector:
     matchLabels:
-      app: cloudflared
+      app: {{ .Release.Name }}
   template:
     metadata:
       labels:
-        app: cloudflared
+        app: {{ .Release.Name }}
     spec:
       containers:
         - name: cloudflared
-          image: cloudflare/cloudflared:latest
+          image: "{{ $c.cloudflared.repository }}:{{ $c.cloudflared.tag }}"
           args:
             - tunnel
             - --no-autoupdate
@@ -33,4 +35,3 @@ spec:
                 secretKeyRef:
                   name: cloudflared-token
                   key: token
-

@@ -34,5 +34,5 @@ kubectl -n obs exec -it sts/obs-grafana -c grafana -- sh -c 'read -s -p "New pas
 ```
 
 ## Extra scrape targets
-- cloudflared: `PodMonitor` in `gitops/homelab-infra/cloudflared/podmonitor.yaml` (port `metrics`, `:2000`).
+- cloudflared: `PodMonitor` in `gitops/homelab-infra/cloudflared/templates/podmonitor.yaml` (port `metrics`, `:2000`).
   Monitors need the label `release: obs` to be picked up.

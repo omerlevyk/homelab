@@ -52,14 +52,11 @@ spec:
         repoURL: https://gitlab.com/omerlevyk/homelab.git
         targetRevision: main
         path: 'gitops/homelab-infra/{{ .name }}'
-        kustomize:
-          patches:
-            - target:
-                kind: Deployment
-              patch: |-
-                - op: add
-                  path: /spec/revisionHistoryLimit
-                  value: {{ .global.revisionHistoryLimit }}
+        # Every component is a Helm chart; Helm reads the shared values files itself.
+        helm:
+          valueFiles:
+            - ../../values/global-values.yaml
+            - ../../values/infra-values.yaml
       syncPolicy:
         automated:
           prune: true

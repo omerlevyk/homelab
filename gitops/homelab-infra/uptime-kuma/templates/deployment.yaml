@@ -1,28 +1,30 @@
+{{- $c := (index .Values.infra .Release.Name).containers }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: uptime-kuma
-  namespace: apps
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
 spec:
   replicas: 1
+  revisionHistoryLimit: {{ .Values.global.revisionHistoryLimit }}
   selector:
     matchLabels:
-      app: uptime-kuma
+      app: {{ .Release.Name }}
   template:
     metadata:
       labels:
-        app: uptime-kuma
-        app.kubernetes.io/name: uptime-kuma
+        app: {{ .Release.Name }}
+        app.kubernetes.io/name: {{ .Release.Name }}
     spec:
       containers:
         - name: uptime-kuma
-          image: louislam/uptime-kuma:1
+          image: "{{ (index $c "uptime-kuma").repository }}:{{ (index $c "uptime-kuma").tag }}"
           ports:
             - containerPort: 3001
               protocol: TCP
           env:
             - name: TZ
-              value: Asia/Jerusalem
+              value: {{ .Values.global.timezone | quote }}
           resources:
             requests:
               cpu: 100m
@@ -48,4 +50,4 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: uptime-kuma-data-pvc
+            claimName: {{ .Release.Name }}-data-pvc
