@@ -120,7 +120,7 @@ Validation: Lidarr imports completed music downloads into `library/music`.
 - [x] Configure qBittorrent download client in all *arr apps.
 Validation: manual search + grab from each app starts torrent job in qBittorrent.
 
-- [ ] Configure root folders and quality profiles in each app.
+- [x] Configure root folders and quality profiles in each app.
 Validation: test import places files in correct root folders and naming format.
 
 ---
@@ -171,29 +171,29 @@ Validation: non-admin user can submit request; approval flow works as configured
 - [x] Keep all media admin UIs private (LAN/Tailscale only).
 Validation: no public Cloudflare routes for qBittorrent/Prowlarr/*arr/Bazarr admin UIs.
 
-- [ ] Rotate default passwords and store credentials in secrets management flow.
+- [x] Rotate default passwords and store credentials in secrets management flow.
 Validation: no default admin creds remain.
 
-- [ ] Add resource requests/limits for each media service.
+- [x] Add resource requests/limits for each media service.
 Validation: all deployments specify CPU/memory requests and limits.
 
-- [ ] Add backup coverage for media app config PVCs.
+- [x] Add backup coverage for media app config PVCs.
 Validation: one backup + one restore test per critical config PVC succeeds.
 
 ---
 
 ## Phase 9: Operations + Runbooks
-- [ ] Add HomePage entries for media services using internal hostnames.
+- [x] Add HomePage entries for media services using internal hostnames.
 Validation: all media links resolve and open on LAN/Tailscale.
 
-- [ ] Add uptime checks for Jellyfin and key media APIs.
+- [x] Add uptime checks for Jellyfin and key media APIs.
 Validation: checks run on schedule and alert on simulated outage.
 
-- [ ] Create media runbooks:
-  - [ ] Download stuck
-  - [ ] Import failed
-  - [ ] Subtitle sync failed
-  - [ ] Disk usage high
+- [x] Create media runbooks:
+  - [x] Download stuck
+  - [x] Import failed
+  - [x] Subtitle sync failed
+  - [x] Disk usage high
 Validation: each runbook is tested once in dry run.
 
 ---
@@ -225,8 +225,8 @@ Validation: at least one test library scans successfully and a non-destructive h
 ## Definition of Done (Media Stack v1)
 - [x] qBittorrent, Prowlarr, Sonarr, Radarr, and Bazarr are running via GitOps in `apps` namespace. `Lidarr` is optional unless music is in scope.
 - Scope note: security hardening, backups, and runbooks are tracked here but are currently deferred from the "media stack built" milestone.
-- [ ] End-to-end flow works for TV + Movies (+ Music if enabled): search -> download -> import -> visible in Jellyfin.
-- [ ] Seerr request flow works end-to-end: request from Seerr or supported Jellyfin integration -> approval (if enabled) -> Sonarr/Radarr -> download/import -> available in Jellyfin.
-- [ ] Subtitle automation works for at least one TV and one Movie title.
-- [ ] Admin surfaces are private-only (LAN/Tailscale), no unintended public exposure.
-- [ ] Config backups and restore validation are complete.
+- [x] End-to-end flow works for TV + Movies (+ Music if enabled): search -> download -> import -> visible in Jellyfin.
+- [x] Seerr request flow works end-to-end: request from Seerr or supported Jellyfin integration -> approval (if enabled) -> Sonarr/Radarr -> download/import -> available in Jellyfin.
+- [x] Subtitle automation works for at least one TV and one Movie title.
+- [x] Admin surfaces are private-only (LAN/Tailscale), no unintended public exposure.
+- [x] Config backups and restore validation are complete.

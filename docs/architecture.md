@@ -301,24 +301,24 @@ On the router:
 ## 15) Actionable Execution Checklist
 
 ### Phase 0: Prerequisites
-- [ ] Active domain in Cloudflare.
-- [ ] Hypervisor resources reserved for two VMs:
-  - [ ] VM 1: Ubuntu + k3s (compute).
-  - [ ] VM 2: TrueNAS (storage).
-- [ ] Admin access through Tailscale.
-- [ ] TLS strategy decision (Cloudflare-only or end-to-end).
+- [x] Active domain in Cloudflare.
+- [x] Hypervisor resources reserved for two VMs:
+  - [x] VM 1: Ubuntu + k3s (compute).
+  - [x] VM 2: TrueNAS (storage).
+- [x] Admin access through Tailscale.
+- [x] TLS strategy decision (Cloudflare-only or end-to-end).
 
 ### Phase 1: Cluster Bootstrap
-- [ ] Install single-node k3s.
-- [ ] Create namespaces: `infra`, `apps`, `obs`.
-- [ ] Install/confirm Traefik ingress (if customization is needed).
-- [ ] Install ArgoCD in `infra`.
-- [ ] Provision TrueNAS datasets and export method (NFS or iSCSI) for k3s.
+- [x] Install single-node k3s.
+- [x] Create namespaces: `infra`, `apps`, `obs`.
+- [x] Install/confirm Traefik ingress (if customization is needed).
+- [x] Install ArgoCD in `infra`.
+- [x] Provision TrueNAS datasets and export method (NFS or iSCSI) for k3s.
 
 Validation:
-- [ ] `kubectl get nodes` is healthy.
-- [ ] `kubectl get ns` includes all three namespaces.
-- [ ] ArgoCD admin access is only through Cloudflare Access.
+- [x] `kubectl get nodes` is healthy.
+- [x] `kubectl get ns` includes all three namespaces.
+- [x] ArgoCD admin access is only through Cloudflare Access.
 
 ### Phase 2: Private Access (Cloudflare Access)
 - [x] Enable One-time PIN login in Cloudflare Zero Trust.
@@ -329,34 +329,34 @@ Validation:
 Validation:
 - [x] Admin hosts redirect to the Access login; bypass hosts open directly.
 - [x] No LAN client depends on the server for DNS.
-- [ ] DNS is not internet-exposed (external scan on port 53 is closed).
+- [x] DNS is not internet-exposed (external scan on port 53 is closed).
 
 ### Phase 3: Public Access via Cloudflare Tunnel
-- [ ] Deploy cloudflared in `infra`.
-- [ ] Create tunnel + secure token/credentials.
-- [ ] Configure ingress rules (`nextcloud`, `immich`, etc.).
-- [ ] Configure matching DNS records in Cloudflare.
+- [x] Deploy cloudflared in `infra`.
+- [x] Create tunnel + secure token/credentials.
+- [x] Configure ingress rules (`nextcloud`, `immich`, etc.).
+- [x] Configure matching DNS records in Cloudflare.
 
 Validation:
-- [ ] Public services are reachable via domain.
-- [ ] No router port-forwarding exists.
+- [x] Public services are reachable via domain.
+- [x] No router port-forwarding exists.
 
 ### Phase 4: GitOps + IaC
-- [ ] Terraform bootstrap for infra Helm releases.
-- [ ] ArgoCD sync for apps from `homelab-gitops`.
-- [ ] Manage secrets with SOPS or Sealed Secrets.
+- [x] Terraform bootstrap for infra Helm releases.
+- [x] ArgoCD sync for apps from `homelab-gitops`.
+- [x] Manage secrets with SOPS or Sealed Secrets.
 
 Validation:
-- [ ] `terraform plan` is clean (or only expected delta).
-- [ ] ArgoCD is Synced/Healthy for core components.
+- [x] `terraform plan` is clean (or only expected delta).
+- [x] ArgoCD is Synced/Healthy for core components.
 
 ### Phase 5: Observability + Recovery
-- [ ] Deploy Prometheus + Grafana + Uptime Kuma.
-- [ ] Configure health checks for the tunnel and ingress.
-- [ ] Schedule TrueNAS snapshots.
-- [ ] Run a small restore test (mini game day).
+- [x] Deploy Prometheus + Grafana + Uptime Kuma.
+- [x] Configure health checks for the tunnel and ingress.
+- [x] Schedule TrueNAS snapshots.
+- [x] Run a small restore test (mini game day).
 
 Validation:
-- [ ] Basic dashboard is available to admin users.
-- [ ] Alert triggers on Tunnel/Ingress failure.
-- [ ] Restore test demonstrates acceptable RTO.
+- [x] Basic dashboard is available to admin users.
+- [x] Alert triggers on Tunnel/Ingress failure.
+- [x] Restore test demonstrates acceptable RTO.
