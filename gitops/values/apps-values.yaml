@@ -34,7 +34,7 @@ apps:
     containers:
       filedock:
         repository: docker.io/omerlevyk/filedock
-        tag: 1.2.0
+        tag: 1.2.1
   home-assistant:
     enabled: true
     containers:
