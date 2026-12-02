@@ -12,10 +12,10 @@ resources:
     cpu: 500m
     memory: 256Mi
 
-persistence:
-  data:
-    size: 50Gi
-    mountPath: /data
+# Home is the shared media library (media.claimName = media-pvc, /srv/media on the node),
+# read-write.
+media:
+  mountPath: /data
 
 homepage:
   group: Applications

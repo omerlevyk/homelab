@@ -18,11 +18,12 @@ spec:
         app: {{ .Release.Name }}
         app.kubernetes.io/name: {{ .Release.Name }}
     spec:
+      # Same UID/GID as the media apps (linuxserver.*) so files stay theirs. No fsGroup:
+      # on the local media PV the kubelet would chown the whole library.
       securityContext:
         runAsNonRoot: true
-        runAsUser: 65532
-        runAsGroup: 65532
-        fsGroup: 65532
+        runAsUser: {{ .Values.linuxserver.puid | int }}
+        runAsGroup: {{ .Values.linuxserver.pgid | int }}
       containers:
         - name: {{ .Release.Name }}
           image: "{{ $image.repository }}:{{ $image.tag }}"
@@ -33,7 +34,7 @@ spec:
             - name: TZ
               value: {{ .Values.global.timezone | quote }}
             - name: DATA_DIR
-              value: {{ .Values.persistence.data.mountPath | quote }}
+              value: {{ .Values.media.mountPath | quote }}
             - name: LISTEN_ADDR
               value: ":{{ .Values.port }}"
           securityContext:
@@ -45,8 +46,8 @@ spec:
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
-            - name: data
-              mountPath: {{ .Values.persistence.data.mountPath }}
+            - name: media
+              mountPath: {{ .Values.media.mountPath }}
           readinessProbe:
             httpGet:
               path: /healthz
@@ -60,6 +61,6 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 20
       volumes:
-        - name: data
+        - name: media
           persistentVolumeClaim:
-            claimName: {{ .Release.Name }}-data-pvc
+            claimName: {{ .Values.media.claimName }}
