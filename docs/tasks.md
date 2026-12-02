@@ -26,12 +26,6 @@ Status rule: check the box only when the validation line under that task is true
   Validation: Bazarr is connected to Sonarr and Radarr, languages and subtitle providers are set, and one
   movie and one episode get subtitles.
 
-- [ ] make my verion of a file upload and manage (use one-upload as refrence)  Validation: runs as an app in `gitops/homelab-apps/`, private behind Cloudflare Access; upload, list,
-  download and delete work; files are on a PVC and survive a pod restart; written from scratch (no
-  Elbit `one-upload-ui` code in this repo).
----
-
-
 ## Notes
 
 - Telegram is the alert channel for Uptime Kuma and Overseerr.
