@@ -28,6 +28,13 @@ apps:
       cv:
         repository: docker.io/nginxinc/nginx-unprivileged
         tag: 1.27-alpine
+  filedock:
+    enabled: true
+    helm: true
+    containers:
+      filedock:
+        repository: docker.io/omerlevyk/filedock
+        tag: 0.1.0
   home-assistant:
     enabled: true
     containers:

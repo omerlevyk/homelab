@@ -63,6 +63,7 @@ Examples:
   - `overseerr`
   - `tdarr`
   - `home-assistant`
+  - `filedock`
   - `vaultwarden` has `enabled: false` in `gitops/values/apps-values.yaml` (not deployed)
 
 Each child app owns:
