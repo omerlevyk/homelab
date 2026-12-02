@@ -104,7 +104,7 @@ gitops/
 │   ├── traefik-dashboard/           # moved from kube-system/traefik-dashboard/
 │   └── uptime-kuma/                 # moved from apps/uptime-kuma/
 └── values/                          # Shared Helm values for chart-based apps
-    ├── global-values.yaml           # global.domain, timezone, ingressClassName, revisionHistoryLimit
+    ├── global-values.yaml           # global.domain, timezone, ingressClassName, namespaces, revisionHistoryLimit
     ├── infra-values.yaml            # infra catalog: infra.<name>.{enabled,namespace,containers}
     └── apps-values.yaml             # linuxserver PUID/PGID/UMASK, media.claimName, apps.<app>.containers images
 ```
@@ -137,11 +137,14 @@ homelab-root -> clusters/prod/
   apps still use the image in their `deploy.yaml`, keep both in sync). Kustomize apps get
   `global.revisionHistoryLimit` too: both ApplicationSets read `values/global-values.yaml` with a git
   files generator (matrix) and add it as a `kustomize.patches` entry on every Deployment.
+  `global.namespaces` maps keys to cluster namespaces: `argocd` is the Application namespace and
+  `apps` the apps destination in both ApplicationSets; `infra.<name>.namespace` in
+  `infra-values.yaml` is one of its keys (for example `kubeSystem` -> `kube-system`).
   Keep the Deployment selector (`app: <name>`) and PVC names/specs unchanged when converting an app.
 - Disabling an app: set `enabled: false` in `apps-values.yaml`. The Application is deleted, but its
   workloads and PVCs keep running (`preserveResourcesOnDeletion: true`); scale or delete them by hand.
 - Adding infra: create `homelab-infra/<name>/` and add `infra.<name>` with `enabled: true` and its
-  `namespace` to `values/infra-values.yaml`. `enabled: false` turns it off (workloads stay, as for apps).
+  `namespace` (a key of `global.namespaces`) to `values/infra-values.yaml`. `enabled: false` turns it off (workloads stay, as for apps).
 
 ## Migration history
 

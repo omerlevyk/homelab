@@ -9,8 +9,8 @@ spec:
   syncPolicy:
     preserveResourcesOnDeletion: true
   # The component list is infra.<name> in gitops/values/infra-values.yaml: enabled: false turns
-  # a component off (default true), namespace is its destination. global-values.yaml adds
-  # .global.* for the patches below; a list built from .infra gives one .name per component.
+  # a component off (default true), namespace is a key of global.namespaces (its destination).
+  # global-values.yaml adds .global.*; a list built from .infra gives one .name per component.
   generators:
     - matrix:
         generators:
@@ -32,14 +32,17 @@ spec:
               elementsYaml: |
                 {{- range $name, $c := .infra }}
                 {{- if dig "enabled" true $c }}
+                {{- if not (hasKey $.global.namespaces $c.namespace) }}
+                {{- fail (printf "infra.%s.namespace %q is not a key of global.namespaces" $name $c.namespace) }}
+                {{- end }}
                 - name: {{ $name }}
-                  namespace: {{ $c.namespace }}
+                  namespace: {{ index $.global.namespaces $c.namespace }}
                 {{- end }}
                 {{- end }}
   template:
     metadata:
       name: '{{ .name }}'
-      namespace: infra
+      namespace: '{{ .global.namespaces.argocd }}'
     spec:
       project: default
       destination:

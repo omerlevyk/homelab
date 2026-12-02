@@ -55,15 +55,24 @@ spec:
                       - op: add
                         path: /spec/revisionHistoryLimit
                         value: {{ .global.revisionHistoryLimit }}
-    # Helm apps (helm: true). Helm reads the shared values files itself (valueFiles below).
+    # Helm apps (helm: true). Helm reads the shared values files itself (valueFiles below);
+    # global-values.yaml is also read here for .global.namespaces in the template.
     - matrix:
         generators:
-          - git:
-              repoURL: https://gitlab.com/omerlevyk/homelab.git
-              revision: main
-              pathParamPrefix: appsValues
-              files:
-                - path: gitops/values/apps-values.yaml
+          - matrix:
+              generators:
+                - git:
+                    repoURL: https://gitlab.com/omerlevyk/homelab.git
+                    revision: main
+                    pathParamPrefix: globalValues
+                    files:
+                      - path: gitops/values/global-values.yaml
+                - git:
+                    repoURL: https://gitlab.com/omerlevyk/homelab.git
+                    revision: main
+                    pathParamPrefix: appsValues
+                    files:
+                      - path: gitops/values/apps-values.yaml
           - list:
               elementsYaml: |
                 {{- range $name, $app := .apps }}
@@ -87,11 +96,11 @@ spec:
   template:
     metadata:
       name: '{{ .name }}'
-      namespace: infra
+      namespace: '{{ .global.namespaces.argocd }}'
     spec:
       project: default
       destination:
-        namespace: apps
+        namespace: '{{ .global.namespaces.apps }}'
         server: https://kubernetes.default.svc
       source:
         repoURL: https://gitlab.com/omerlevyk/homelab.git

@@ -106,6 +106,7 @@ apps:
         tag: latest
   sonarr:
     enabled: true
+    helm: true
     containers:
       sonarr:
         repository: lscr.io/linuxserver/sonarr

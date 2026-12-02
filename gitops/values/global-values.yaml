@@ -1,8 +1,16 @@
 # Shared by every Helm-based app (homelab-apps ApplicationSet, first valueFiles entry).
 global:
   domain: omerlevy03.com
+  domain-nitzan: studionsl.com
+  
   timezone: Asia/Jerusalem
   ingressClassName: traefik
-  # Old ReplicaSets kept per Deployment. Helm apps read it directly; Kustomize apps get it
-  # as a kustomize patch from apps-appset.yaml / infra-appset.yaml.
+
+  namespaces:
+    argocd: infra
+    apps: apps
+    infra: infra
+    obs: obs
+    kubeSystem: kube-system
+
   revisionHistoryLimit: 3

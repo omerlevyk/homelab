@@ -1,5 +1,6 @@
 # The infra catalog: infra-appset.yaml creates one Application per infra.<name> (folder
-# gitops/homelab-infra/<name>), deployed to its namespace. enabled: false turns a component
+# gitops/homelab-infra/<name>), deployed to its namespace (a key of global.namespaces in
+# global-values.yaml, e.g. kubeSystem -> kube-system). enabled: false turns a component
 # off (its Application is deleted; workloads/PVCs stay because of preserveResourcesOnDeletion).
 # kube-prometheus-stack and prometheus-operator-crds are owned by homelab-root, not listed here.
 # Container images: infra.<name>.containers.<container name>.{repository,tag}. Not read by
@@ -25,7 +26,7 @@ infra:
   # IngressRoute for the Traefik dashboard; no containers.
   traefik-dashboard:
     enabled: true
-    namespace: kube-system
+    namespace: kubeSystem
   uptime-kuma:
     enabled: true
     namespace: apps

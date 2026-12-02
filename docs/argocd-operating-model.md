@@ -152,7 +152,7 @@ When adding a new app:
    `apps.<name>: { enabled: true }` to `gitops/values/apps-values.yaml` (the app catalog).
    For a Helm app, add `Chart.yaml`, `values.yaml` and `templates/` instead and set `helm: true`
    in the catalog entry (the Helm generator adds the shared values files).
-   For infra, create `gitops/homelab-infra/<name>/` and add `infra.<name>: { enabled: true, namespace: <ns> }` to `gitops/values/infra-values.yaml`.
+   For infra, create `gitops/homelab-infra/<name>/` and add `infra.<name>: { enabled: true, namespace: <key> }` to `gitops/values/infra-values.yaml`, where `<key>` is a key of `global.namespaces` in `gitops/values/global-values.yaml` (add the namespace there first).
 2. Commit and push; the ApplicationSet creates the child app (no root sync needed for apps).
 3. Verify the new child app becomes `Healthy` and `Synced`.
 
