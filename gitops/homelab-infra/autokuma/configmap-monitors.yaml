@@ -21,7 +21,7 @@ data:
   landingpage.json: |
     { "type": "http", "name": "Landing page", "parent_name": "group-services",
       "url": "http://landingpage.apps.svc.cluster.local:8080/" }
-  # TCP check: homepage rejects requests whose Host is not homepage.omerlevy03.com.
+  # TCP check: homepage rejects requests whose Host is not homepage.$host
   homepage.json: |
     { "type": "port", "name": "Homepage", "parent_name": "group-services",
       "hostname": "homepage.apps.svc.cluster.local", "port": 3000 }

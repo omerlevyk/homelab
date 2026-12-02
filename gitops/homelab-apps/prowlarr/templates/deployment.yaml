@@ -1,0 +1,52 @@
+{{- $image := index .Values.apps .Release.Name "containers" .Release.Name }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: {{ .Values.replicas }}
+  revisionHistoryLimit: {{ .Values.global.revisionHistoryLimit }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+        app.kubernetes.io/name: {{ .Release.Name }}
+    spec:
+      containers:
+        - name: {{ .Release.Name }}
+          image: "{{ $image.repository }}:{{ $image.tag }}"
+          ports:
+            - containerPort: {{ .Values.port }}
+              protocol: TCP
+          env:
+            - name: TZ
+              value: {{ .Values.global.timezone | quote }}
+            - name: PUID
+              value: {{ .Values.linuxserver.puid | quote }}
+            - name: PGID
+              value: {{ .Values.linuxserver.pgid | quote }}
+            - name: UMASK
+              value: {{ .Values.linuxserver.umask | quote }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: {{ .Values.persistence.config.mountPath }}
+            {{- range .Values.media.mounts }}
+            - name: media
+              mountPath: {{ .mountPath }}
+              subPath: {{ .subPath }}
+            {{- end }}
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-config-pvc
+        {{- if .Values.media.mounts }}
+        - name: media
+          persistentVolumeClaim:
+            claimName: {{ .Values.media.claimName }}
+        {{- end }}

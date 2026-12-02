@@ -1,0 +1,58 @@
+{{- $c := (index .Values.apps .Release.Name).containers }}
+{{- $uid := .Values.linuxserver.puid | int }}
+{{- $gid := .Values.linuxserver.pgid | int }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: 1
+  revisionHistoryLimit: {{ .Values.global.revisionHistoryLimit }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+        app.kubernetes.io/name: {{ .Release.Name }}
+    spec:
+      securityContext:
+        fsGroup: {{ $gid }}
+      initContainers:
+        - name: init-permissions
+          image: "{{ (index $c "init-permissions").repository }}:{{ (index $c "init-permissions").tag }}"
+          command:
+            - sh
+            - -c
+            - chown -R {{ $uid }}:{{ $gid }} /app/config
+          volumeMounts:
+            - name: config
+              mountPath: /app/config
+      containers:
+        - name: overseerr
+          image: "{{ $c.overseerr.repository }}:{{ $c.overseerr.tag }}"
+          ports:
+            - containerPort: 5055
+              protocol: TCP
+          securityContext:
+            runAsUser: {{ $uid }}
+            runAsGroup: {{ $gid }}
+          env:
+            - name: TZ
+              value: {{ .Values.global.timezone | quote }}
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: config
+              mountPath: /app/config
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-config-pvc

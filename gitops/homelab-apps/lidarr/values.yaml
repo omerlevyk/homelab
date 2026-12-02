@@ -1,0 +1,31 @@
+# App-specific values. Shared values come from gitops/values/global-values.yaml
+# and gitops/values/apps-values.yaml (passed by the homelab-apps ApplicationSet).
+replicas: 1
+
+port: 8686
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi
+
+persistence:
+  config:
+    size: 5Gi
+    mountPath: /config
+
+media:
+  mounts:
+    - mountPath: /music
+      subPath: library/music
+    - mountPath: /downloads
+      subPath: downloads
+
+homepage:
+  group: Media
+  name: Lidarr
+  icon: lidarr.png
+  description: Music management

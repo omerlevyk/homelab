@@ -10,7 +10,7 @@
     
 - Networking:
     - Traefik:
-        href: https://traefik.omerlevy03.com/dashboard/
+        href: https://traefik.{{ .Values.global.domain }}/dashboard/
         description: Ingress dashboard
         icon: traefik.png
     - Router:
@@ -30,10 +30,10 @@
 
 - Applications:
     - CV:
-        href: https://omerlevy03.com
+        href: https://{{ .Values.global.domain }}
         description: Omer Levy CV
         icon: mdi-file-account
     - Studio NSL:
-        href: https://studionsl.com
+        href: https://{{ index .Values.global "domain-nitzan" }}
         description: Studio NSL website
         icon: mdi-web

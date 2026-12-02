@@ -1,0 +1,8 @@
+# Local PersistentVolume for the shared media folder. The PVC name is media.claimName
+# in gitops/values/apps-values.yaml (the media apps mount that same name).
+pv:
+  name: media-pv
+  size: 100Gi
+  storageClassName: local-media
+  hostPath: /srv/media
+  node: homeserver2

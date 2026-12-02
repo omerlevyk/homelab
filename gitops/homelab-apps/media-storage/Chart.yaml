@@ -1,0 +1,5 @@
+apiVersion: v2
+name: media-storage
+description: Shared media volume (/srv/media) used by the media apps
+type: application
+version: 0.1.0

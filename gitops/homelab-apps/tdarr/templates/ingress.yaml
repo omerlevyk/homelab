@@ -1,0 +1,26 @@
+{{- $host := printf "%s.%s" .Release.Name .Values.global.domain }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/group: Media
+    gethomepage.dev/name: Tdarr
+    gethomepage.dev/icon: tdarr.png
+    gethomepage.dev/description: "Media transcoding"
+    gethomepage.dev/href: "https://{{ $host }}"
+spec:
+  ingressClassName: {{ .Values.global.ingressClassName }}
+  rules:
+    - host: {{ $host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Release.Name }}
+                port:
+                  number: 8265

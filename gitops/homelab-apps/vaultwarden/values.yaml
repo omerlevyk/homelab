@@ -1,0 +1,2 @@
+# Tailscale Serve hostname (not a Cloudflare hostname, see README.md).
+host: homeserver.tail73dbc9.ts.net

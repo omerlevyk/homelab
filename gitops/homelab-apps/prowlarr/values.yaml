@@ -1,0 +1,28 @@
+# App-specific values. Shared values come from gitops/values/global-values.yaml
+# and gitops/values/apps-values.yaml (passed by the homelab-apps ApplicationSet).
+replicas: 1
+
+port: 9696
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+persistence:
+  config:
+    size: 3Gi
+    mountPath: /config
+
+# Prowlarr does not use the media volume.
+media:
+  mounts: []
+
+homepage:
+  group: Media
+  name: Prowlarr
+  icon: prowlarr.png
+  description: Indexer management

@@ -1,0 +1,27 @@
+{{- $host := printf "%s.%s" .Release.Name .Values.global.domain }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/group: Applications
+    gethomepage.dev/name: Jellyfin
+    gethomepage.dev/icon: jellyfin.png
+    gethomepage.dev/description: "Media streaming"
+    gethomepage.dev/href: "https://{{ $host }}"
+    gethomepage.dev/pod-selector: "app={{ .Release.Name }}"
+spec:
+  ingressClassName: {{ .Values.global.ingressClassName }}
+  rules:
+    - host: {{ $host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Release.Name }}
+                port:
+                  number: 8096

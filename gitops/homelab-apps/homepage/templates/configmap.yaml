@@ -1,0 +1,20 @@
+{{- /* services.yaml and widgets.yaml are rendered with tpl (they use .Values.global.*);
+       the other files are copied as-is. */}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+  namespace: {{ .Release.Namespace }}
+data:
+  kubernetes.yaml: |
+{{ .Files.Get "config/kubernetes.yaml" | indent 4 }}
+  settings.yaml: |
+{{ .Files.Get "config/settings.yaml" | indent 4 }}
+  services.yaml: |
+{{ tpl (.Files.Get "config/services.yaml") . | indent 4 }}
+  bookmarks.yaml: |
+{{ .Files.Get "config/bookmarks.yaml" | indent 4 }}
+  widgets.yaml: |
+{{ tpl (.Files.Get "config/widgets.yaml") . | indent 4 }}
+  custom.css: |
+{{ .Files.Get "config/custom.css" | indent 4 }}

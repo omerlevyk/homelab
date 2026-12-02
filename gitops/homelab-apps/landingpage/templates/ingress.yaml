@@ -1,0 +1,22 @@
+{{- $root := . }}
+{{- $domain := required "global.domain-nitzan is required" (index .Values.global "domain-nitzan") }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  ingressClassName: {{ .Values.global.ingressClassName }}
+  rules:
+    {{- range list $domain (printf "www.%s" $domain) }}
+    - host: {{ . }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $root.Release.Name }}
+                port:
+                  number: 8080
+    {{- end }}

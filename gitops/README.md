@@ -18,79 +18,30 @@ gitops/
 │       ├── ingress.yaml
 │       ├── kustomization.yaml
 │       └── root-application.yaml
-├── homelab-apps/                    # Workloads, one folder per homelab-apps Application
-│   ├── bazarr/                      # Helm chart (pilot): values.yaml + templates/
+├── homelab-apps/                    # Workloads, one Helm chart per homelab-apps Application
+│   ├── bazarr/                      # every app: Chart.yaml + values.yaml + templates/
 │   │   ├── Chart.yaml
-│   │   ├── values.yaml
+│   │   ├── values.yaml              # app-specific values only (port, mounts, PVC size)
 │   │   └── templates/
 │   │       ├── deployment.yaml
 │   │       ├── ingress.yaml
 │   │       ├── pvc-config.yaml
 │   │       └── service.yaml
-│   ├── cv/
+│   ├── cv/                          # files/ (index.html, pdf, nginx.conf) -> ConfigMaps
+│   ├── filedock/
 │   ├── home-assistant/
-│   │   ├── config-bootstrap.yaml
-│   │   ├── deploy.yaml
-│   │   ├── ingress.yaml
-│   │   ├── kustomization.yaml
-│   │   ├── pvc-config.yaml
-│   │   └── svc.yaml
-│   ├── homepage/
+│   ├── homepage/                    # config/ -> ConfigMap (services/widgets rendered with tpl)
 │   ├── jellyfin/
-│   │   ├── deploy.yaml
-│   │   ├── ingress.yaml
-│   │   ├── kustomization.yaml
-│   │   ├── pvc-config.yaml
-│   │   └── svc.yaml
-│   ├── landingpage/                 # merged: landingpage/ + landingpage-public/
-│   │   ├── deploy.yaml
-│   │   ├── ingress.yaml             # studionsl.com + www.studionsl.com
-│   │   ├── kustomization.yaml
-│   │   └── svc.yaml
+│   ├── landingpage/                 # hosts from global.domain-nitzan (+ www.)
 │   ├── lidarr/
-│   │   ├── deploy.yaml
-│   │   ├── ingress.yaml
-│   │   ├── kustomization.yaml
-│   │   ├── pvc-config.yaml
-│   │   └── svc.yaml
-│   ├── media-storage/
+│   ├── media-storage/               # media PV + media.claimName PVC
 │   ├── ollama/
 │   ├── overseerr/
-│   │   ├── deploy.yaml
-│   │   ├── ingress.yaml
-│   │   ├── kustomization.yaml
-│   │   ├── pvc-config.yaml
-│   │   └── svc.yaml
 │   ├── prowlarr/
-│   │   ├── deploy.yaml
-│   │   ├── ingress.yaml
-│   │   ├── kustomization.yaml
-│   │   ├── pvc-config.yaml
-│   │   └── svc.yaml
 │   ├── qbittorrent/
-│   │   ├── deploy.yaml
-│   │   ├── ingress.yaml
-│   │   ├── kustomization.yaml
-│   │   ├── pvc-config.yaml
-│   │   └── svc.yaml
 │   ├── radarr/
-│   │   ├── deploy.yaml
-│   │   ├── ingress.yaml
-│   │   ├── kustomization.yaml
-│   │   ├── pvc-config.yaml
-│   │   └── svc.yaml
 │   ├── sonarr/
-│   │   ├── deploy.yaml
-│   │   ├── ingress.yaml
-│   │   ├── kustomization.yaml
-│   │   ├── pvc-config.yaml
-│   │   └── svc.yaml
 │   ├── tdarr/
-│   │   ├── deploy.yaml
-│   │   ├── ingress.yaml
-│   │   ├── kustomization.yaml
-│   │   ├── pvc-data.yaml
-│   │   └── svc.yaml
 │   └── vaultwarden/
 ├── homelab-infra/                   # Cluster infrastructure
 │   ├── autokuma/                    # moved from apps/autokuma/
@@ -127,16 +78,18 @@ homelab-root -> clusters/prod/
                           autokuma          -> apps
 ```
 
-- Adding an app: create `homelab-apps/<name>/` with a `kustomization.yaml` and add `apps.<name>` with
-  `enabled: true` to `values/apps-values.yaml` (that map is the app catalog of `apps-appset.yaml`).
-- Helm apps: a folder with `Chart.yaml`, `values.yaml` and `templates/` (see `bazarr`), marked
-  `helm: true` in `apps-values.yaml`. The second
-  generator in `apps-appset.yaml` renders it with `values/global-values.yaml` then
-  `values/apps-values.yaml`; the chart's own `values.yaml` holds only app-specific values. Images
-  live in `apps-values.yaml` under `apps.<app>.containers.<container>` (all apps are listed; Kustomize
-  apps still use the image in their `deploy.yaml`, keep both in sync). Kustomize apps get
-  `global.revisionHistoryLimit` too: both ApplicationSets read `values/global-values.yaml` with a git
-  files generator (matrix) and add it as a `kustomize.patches` entry on every Deployment.
+- Adding an app: create a Helm chart `homelab-apps/<name>/` (`Chart.yaml`, `values.yaml`,
+  `templates/`; copy `sonarr` for a linuxserver app) and add `apps.<name>` with `enabled: true`,
+  `helm: true` and its `containers` images to `values/apps-values.yaml` (that map is the app
+  catalog of `apps-appset.yaml`).
+- Every app is a Helm chart. The Helm generator in `apps-appset.yaml` renders it with
+  `values/global-values.yaml` then `values/apps-values.yaml`; the chart's own `values.yaml` holds
+  only app-specific values. Shared values live only in those two files - templates never hardcode
+  them: domain/hosts (`global.domain`, `global.domain-nitzan`), `global.timezone`,
+  `global.ingressClassName`, `global.revisionHistoryLimit`, the namespace (`.Release.Namespace`),
+  `linuxserver.*`, `media.claimName` and images (`apps.<app>.containers.<container>`).
+  The Kustomize generator is still in `apps-appset.yaml` (no app uses it now); Kustomize apps get
+  `global.revisionHistoryLimit` through a `kustomize.patches` entry on every Deployment.
   `global.namespaces` maps keys to cluster namespaces: `argocd` is the Application namespace and
   `apps` the apps destination in both ApplicationSets; `infra.<name>.namespace` in
   `infra-values.yaml` is one of its keys (for example `kubeSystem` -> `kube-system`).

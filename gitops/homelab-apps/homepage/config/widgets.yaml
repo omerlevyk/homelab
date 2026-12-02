@@ -26,7 +26,7 @@
     label: Home
     latitude: 32.0853
     longitude: 34.7818
-    timezone: Asia/Jerusalem
+    timezone: {{ .Values.global.timezone }}
     units: metric
     cache: 10
 

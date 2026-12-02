@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-site
+  namespace: {{ .Release.Namespace }}
+data:
+  index.html: |
+{{ .Files.Get "files/index.html" | indent 4 }}
+binaryData:
+  omer-levy-cv.pdf: {{ .Files.Get "files/omer-levy-cv.pdf" | b64enc }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-nginx
+  namespace: {{ .Release.Namespace }}
+data:
+  nginx.conf: |
+{{ .Files.Get "files/nginx.conf" | indent 4 }}

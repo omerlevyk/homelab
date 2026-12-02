@@ -11,9 +11,8 @@ media:
 # gitops/homelab-apps/<app>). enabled: false turns an app off (its Application is
 # deleted; workloads/PVCs stay because of preserveResourcesOnDeletion). helm: true =
 # Helm chart folder, otherwise Kustomize.
-# Container images: apps.<app>.containers.<container name>.{repository,tag}.
-# Only Helm apps (folders with a Chart.yaml) read this; Kustomize apps still set the
-# image in their deploy.yaml, so keep both in sync until each app is converted.
+# Container images: apps.<app>.containers.<container name>.{repository,tag}; this is
+# the only place an app image is set.
 apps:
   bazarr:
     enabled: true
@@ -24,6 +23,7 @@ apps:
         tag: latest
   cv:
     enabled: true
+    helm: true
     containers:
       cv:
         repository: docker.io/nginxinc/nginx-unprivileged
@@ -37,6 +37,7 @@ apps:
         tag: 1.2.1
   home-assistant:
     enabled: true
+    helm: true
     containers:
       bootstrap-config:
         repository: busybox
@@ -46,24 +47,28 @@ apps:
         tag: stable
   homepage:
     enabled: true
+    helm: true
     containers:
       homepage:
         repository: ghcr.io/gethomepage/homepage
         tag: latest
   jellyfin:
     enabled: true
+    helm: true
     containers:
       jellyfin:
         repository: jellyfin/jellyfin
         tag: latest
   landingpage:
     enabled: true
+    helm: true
     containers:
       landingpage:
         repository: docker.io/omerlevyk/landingpage
         tag: "3.2"
   lidarr:
     enabled: true
+    helm: true
     containers:
       lidarr:
         repository: lscr.io/linuxserver/lidarr
@@ -71,14 +76,17 @@ apps:
   # Owns media-pvc (shared by the media apps); no containers.
   media-storage:
     enabled: true
+    helm: true
   ollama:
     enabled: true
+    helm: true
     containers:
       ollama:
         repository: ollama/ollama
         tag: 0.12.6
   overseerr:
     enabled: true
+    helm: true
     containers:
       init-permissions:
         repository: busybox
@@ -88,18 +96,21 @@ apps:
         tag: latest
   prowlarr:
     enabled: true
+    helm: true
     containers:
       prowlarr:
         repository: lscr.io/linuxserver/prowlarr
         tag: latest
   qbittorrent:
     enabled: true
+    helm: true
     containers:
       qbittorrent:
         repository: lscr.io/linuxserver/qbittorrent
         tag: latest
   radarr:
     enabled: true
+    helm: true
     containers:
       radarr:
         repository: lscr.io/linuxserver/radarr
@@ -113,12 +124,14 @@ apps:
         tag: latest
   tdarr:
     enabled: true
+    helm: true
     containers:
       tdarr:
         repository: ghcr.io/haveagitgat/tdarr
         tag: latest
   vaultwarden:
     enabled: false
+    helm: true
     containers:
       vaultwarden:
         repository: vaultwarden/server

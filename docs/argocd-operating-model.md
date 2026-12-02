@@ -148,10 +148,10 @@ Use child applications when:
 ## Change Workflow
 
 When adding a new app:
-1. Create `gitops/homelab-apps/<name>/` with a `kustomization.yaml` (namespace `apps`) and add
-   `apps.<name>: { enabled: true }` to `gitops/values/apps-values.yaml` (the app catalog).
-   For a Helm app, add `Chart.yaml`, `values.yaml` and `templates/` instead and set `helm: true`
-   in the catalog entry (the Helm generator adds the shared values files).
+1. Create a Helm chart `gitops/homelab-apps/<name>/` (`Chart.yaml`, `values.yaml`, `templates/`;
+   copy `sonarr` as a start) and add `apps.<name>: { enabled: true, helm: true, containers: ... }`
+   to `gitops/values/apps-values.yaml` (the app catalog). The Helm generator adds the shared values
+   files; take domain, timezone, ingress class, namespace and images from them, never hardcode them.
    For infra, create `gitops/homelab-infra/<name>/` and add `infra.<name>: { enabled: true, namespace: <key> }` to `gitops/values/infra-values.yaml`, where `<key>` is a key of `global.namespaces` in `gitops/values/global-values.yaml` (add the namespace there first).
 2. Commit and push; the ApplicationSet creates the child app (no root sync needed for apps).
 3. Verify the new child app becomes `Healthy` and `Synced`.
