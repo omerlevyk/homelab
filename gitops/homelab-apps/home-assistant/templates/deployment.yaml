@@ -34,8 +34,8 @@ spec:
             - name: bootstrap
               mountPath: /bootstrap
       containers:
-        - name: home-assistant
-          image: "{{ (index $c "home-assistant").repository }}:{{ (index $c "home-assistant").tag }}"
+        - name: {{ .Release.Name }}
+          image: "{{ (index $c .Release.Name).repository }}:{{ (index $c .Release.Name).tag }}"
           ports:
             - containerPort: 8123
               protocol: TCP

@@ -19,8 +19,8 @@ spec:
         app.kubernetes.io/name: {{ .Release.Name }}
     spec:
       containers:
-        - name: jellyfin
-          image: "{{ $c.jellyfin.repository }}:{{ $c.jellyfin.tag }}"
+        - name: {{ .Release.Name }}
+          image: "{{ (index $c .Release.Name).repository }}:{{ (index $c .Release.Name).tag }}"
           ports:
             - containerPort: 8096
               protocol: TCP

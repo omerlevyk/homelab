@@ -17,8 +17,8 @@ spec:
         app.kubernetes.io/name: {{ .Release.Name }}
     spec:
       containers:
-        - name: vaultwarden
-          image: "{{ $c.vaultwarden.repository }}:{{ $c.vaultwarden.tag }}"
+        - name: {{ .Release.Name }}
+          image: "{{ (index $c .Release.Name).repository }}:{{ (index $c .Release.Name).tag }}"
           ports:
             - containerPort: 80
               protocol: TCP

@@ -21,8 +21,8 @@ spec:
     spec:
       serviceAccountName: {{ .Release.Name }}
       containers:
-        - name: homepage
-          image: "{{ $c.homepage.repository }}:{{ $c.homepage.tag }}"
+        - name: {{ .Release.Name }}
+          image: "{{ (index $c .Release.Name).repository }}:{{ (index $c .Release.Name).tag }}"
           ports:
             - containerPort: 3000
               protocol: TCP
@@ -30,29 +30,29 @@ spec:
             - name: HOMEPAGE_ALLOWED_HOSTS
               value: "{{ .Release.Name }}.{{ .Values.global.domain }}"
           volumeMounts:
-            - name: homepage-config
+            - name: {{ .Release.Name }}-config
               mountPath: /app/config/kubernetes.yaml
               subPath: kubernetes.yaml
-            - name: homepage-config
+            - name: {{ .Release.Name }}-config
               mountPath: /app/config/settings.yaml
               subPath: settings.yaml
-            - name: homepage-config
+            - name: {{ .Release.Name }}-config
               mountPath: /app/config/services.yaml
               subPath: services.yaml
-            - name: homepage-config
+            - name: {{ .Release.Name }}-config
               mountPath: /app/config/bookmarks.yaml
               subPath: bookmarks.yaml
-            - name: homepage-config
+            - name: {{ .Release.Name }}-config
               mountPath: /app/config/widgets.yaml
               subPath: widgets.yaml
-            - name: homepage-config
+            - name: {{ .Release.Name }}-config
               mountPath: /app/config/custom.css
               subPath: custom.css
-            - name: homepage-logs
+            - name: {{ .Release.Name }}-logs
               mountPath: /app/config/logs
       volumes:
-        - name: homepage-config
+        - name: {{ .Release.Name }}-config
           configMap:
             name: {{ .Release.Name }}-config
-        - name: homepage-logs
+        - name: {{ .Release.Name }}-logs
           emptyDir: {}

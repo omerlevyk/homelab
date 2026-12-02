@@ -17,8 +17,8 @@ spec:
         app.kubernetes.io/name: {{ .Release.Name }}
     spec:
       containers:
-        - name: landingpage
-          image: "{{ $c.landingpage.repository }}:{{ $c.landingpage.tag }}"
+        - name: {{ .Release.Name }}
+          image: "{{ (index $c .Release.Name).repository }}:{{ (index $c .Release.Name).tag }}"
           ports:
             - containerPort: 8080
               protocol: TCP

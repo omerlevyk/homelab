@@ -19,8 +19,8 @@ spec:
         app.kubernetes.io/name: {{ .Release.Name }}
     spec:
       containers:
-        - name: ollama
-          image: "{{ $c.ollama.repository }}:{{ $c.ollama.tag }}"
+        - name: {{ .Release.Name }}
+          image: "{{ (index $c .Release.Name).repository }}:{{ (index $c .Release.Name).tag }}"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

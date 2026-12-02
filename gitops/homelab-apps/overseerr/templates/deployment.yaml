@@ -31,8 +31,8 @@ spec:
             - name: config
               mountPath: /app/config
       containers:
-        - name: overseerr
-          image: "{{ $c.overseerr.repository }}:{{ $c.overseerr.tag }}"
+        - name: {{ .Release.Name }}
+          image: "{{ (index $c .Release.Name).repository }}:{{ (index $c .Release.Name).tag }}"
           ports:
             - containerPort: 5055
               protocol: TCP

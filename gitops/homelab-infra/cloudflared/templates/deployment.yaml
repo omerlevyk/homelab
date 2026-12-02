@@ -16,8 +16,8 @@ spec:
         app: {{ .Release.Name }}
     spec:
       containers:
-        - name: cloudflared
-          image: "{{ $c.cloudflared.repository }}:{{ $c.cloudflared.tag }}"
+        - name: {{ .Release.Name }}
+          image: "{{ (index $c .Release.Name).repository }}:{{ (index $c .Release.Name).tag }}"
           args:
             - tunnel
             - --no-autoupdate
@@ -33,5 +33,5 @@ spec:
             - name: TUNNEL_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: cloudflared-token
+                  name: {{ .Release.Name }}-token
                   key: token

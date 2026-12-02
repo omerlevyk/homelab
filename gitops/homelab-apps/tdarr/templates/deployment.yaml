@@ -17,8 +17,8 @@ spec:
         app.kubernetes.io/name: {{ .Release.Name }}
     spec:
       containers:
-        - name: tdarr
-          image: "{{ $c.tdarr.repository }}:{{ $c.tdarr.tag }}"
+        - name: {{ .Release.Name }}
+          image: "{{ (index $c .Release.Name).repository }}:{{ (index $c .Release.Name).tag }}"
           ports:
             - containerPort: 8265
               protocol: TCP

@@ -40,10 +40,10 @@ spec:
             - name: monitors
               mountPath: /monitors
       containers:
-        - name: autokuma
+        - name: {{ .Release.Name }}
           # uptime-kuma-v1-* images match the louislam/uptime-kuma:1 server.
           # 2.1.0-rc.2: 2.0.0 creates duplicate monitors in batch syncs (AutoKuma #177).
-          image: "{{ $c.autokuma.repository }}:{{ $c.autokuma.tag }}"
+          image: "{{ (index $c .Release.Name).repository }}:{{ (index $c .Release.Name).tag }}"
           env:
             - name: TZ
               value: {{ .Values.global.timezone | quote }}
@@ -52,12 +52,12 @@ spec:
             - name: AUTOKUMA__KUMA__USERNAME
               valueFrom:
                 secretKeyRef:
-                  name: autokuma-credentials
+                  name: {{ .Release.Name }}-credentials
                   key: username
             - name: AUTOKUMA__KUMA__PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: autokuma-credentials
+                  name: {{ .Release.Name }}-credentials
                   key: password
             - name: AUTOKUMA__DOCKER__ENABLED
               value: "false"
