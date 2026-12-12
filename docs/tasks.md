@@ -27,8 +27,3 @@ Status rule: check the box only when the validation line under that task is true
   Validation: Bazarr is connected to Sonarr and Radarr, languages and subtitle providers are set, and one
   movie and one episode get subtitles.
 
-## Notes
-
-- Telegram is the alert channel for Uptime Kuma and Overseerr.
-- Pending from the AdGuard removal: drop the `dns` namespace from the Terraform state at the next
-  `terraform plan` (`terraform apply -refresh-only -var-file=env/prod/terraform.tfvars`).
