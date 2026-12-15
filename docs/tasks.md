@@ -27,3 +27,9 @@ Status rule: check the box only when the validation line under that task is true
   Validation: Bazarr is connected to Sonarr and Radarr, languages and subtitle providers are set, and one
   movie and one episode get subtitles.
 
+
+
+kubectl -n apps exec -it deploy/ntfy -- ntfy user add --role=admin omer
+kubectl -n apps exec -it deploy/ntfy -- ntfy user add uptime-kuma
+kubectl -n apps exec -it deploy/ntfy -- ntfy access uptime-kuma uptime-kuma write-only
+kubectl -n apps exec -it deploy/ntfy -- ntfy token add uptime-kuma
