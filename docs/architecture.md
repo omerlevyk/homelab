@@ -68,8 +68,8 @@ Hypervisor Host
 - Public (internet): only through Cloudflare Tunnel for HTTP/HTTPS.
 - Private web UIs: `*.omerlevy03.com` behind Cloudflare Access (app `homelab-private`, policy `allow-omer`,
   GitHub login only, with GitHub 2FA as the second factor; the policy requires Login Methods = GitHub). This includes ArgoCD, Grafana, Traefik, Homepage, Home Assistant and the media apps.
-- Public exceptions: app `public-bypass` (Bypass + Everyone) for `www` and `jellyfin`, because TV/mobile
-  clients cannot complete the Access login. `omerlevy03.com` (CV) and `studionsl.com` are outside the wildcard.
+- Public exceptions: app `public-bypass` (Bypass + Everyone) for `www`, `jellyfin` and `ntfy`, because
+  TV/mobile clients cannot complete the Access login. ntfy is deny-all with per-app tokens. `omerlevy03.com` (CV) and `studionsl.com` are outside the wildcard.
 - Tailscale only: Vaultwarden (`*.ts.net` via Tailscale Serve), SSH and the k8s API.
 
 ### 3.3 App Hostnames

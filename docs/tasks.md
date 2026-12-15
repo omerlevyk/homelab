@@ -8,9 +8,9 @@ Status rule: check the box only when the validation line under that task is true
 
 ## Open
 
-- [ ] Setup Notification server: ( in `Uptime Kuma` and `Overseerr` and other obs).
-  Validation: a new request and an approval each send a Telegram message; the bot token is stored only in
-  Overseerr settings, not in git.
+- [ ] Setup Notification server: `ntfy` (one topic per app: `Uptime Kuma`, `Overseerr`, `Home Assistant`, media).
+  Validation: the iPhone ntfy app gets an Uptime Kuma down alert and an Overseerr new request in their own
+  topics; anonymous access is denied; the tokens are stored only in each app's settings, not in git.
 
 - [ ] better HomePage front,
   with plugins

@@ -35,6 +35,7 @@ gitops/
 │   ├── landingpage/                 # hosts from global.domain-nitzan (+ www.)
 │   ├── lidarr/
 │   ├── media-storage/               # media PV + media.claimName PVC
+│   ├── ntfy/                        # push notifications, public-bypass host (see its README)
 │   ├── ollama/
 │   ├── overseerr/
 │   ├── prowlarr/

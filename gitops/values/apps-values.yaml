@@ -77,6 +77,13 @@ apps:
   media-storage:
     enabled: true
     helm: true
+  ntfy:
+    enabled: true
+    helm: true
+    containers:
+      ntfy:
+        repository: binwiederhier/ntfy
+        tag: v2.38.4
   ollama:
     enabled: true
     helm: true
