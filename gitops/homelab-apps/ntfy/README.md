@@ -44,6 +44,6 @@ Push notifications for the homelab, one topic per app. The iPhone uses the ntfy 
 - Sonarr / Radarr / Lidarr / Prowlarr: Settings -> Connect -> ntfy, topic `media`.
 - Bazarr: Settings -> Notifications -> Apprise URL `ntfy://<token>@ntfy.apps.svc.cluster.local/media`.
 - Home Assistant: the ntfy integration, topic `home-assistant`.
-- Overseerr: the ntfy agent if this Seerr version has one; otherwise Webhook with URL
-  `http://ntfy.apps.svc.cluster.local/`, Authorization header `Bearer <token>` and payload
-  `{"topic": "overseerr", "title": "{{event}}", "message": "{{subject}}: {{message}}"}`.
+- Overseerr (Seerr): Settings -> Notifications -> ntfy.sh, Server Root URL
+  `http://ntfy.apps.svc.cluster.local` (no trailing slash, no topic), Topic `overseerr`, Token
+  authentication only (leave username/password empty).
