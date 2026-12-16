@@ -23,6 +23,10 @@ Status rule: check the box only when the validation line under that task is true
   Validation: Bazarr is connected to Sonarr and Radarr, languages and subtitle providers are set, and one
   movie and one episode get subtitles.
 
+- [ ] Set up `n8n`.
+  Validation: n8n runs from GitOps with its data on a PVC, is behind Cloudflare Access, and one workflow
+  (for example a Sonarr/Radarr or Tdarr webhook to Discord) runs end to end; credentials live only in n8n.
+
 ## Done
 
 - [x] Decommission `ntfy` (replaced by Discord).

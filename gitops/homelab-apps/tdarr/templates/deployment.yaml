@@ -60,7 +60,11 @@ spec:
             limits:
               cpu: "2"
               memory: 2Gi
+          securityContext:
+            privileged: true
           volumeMounts:
+            - name: dri
+              mountPath: /dev/dri
             - name: data
               mountPath: /app/server
               subPath: server
@@ -82,4 +86,9 @@ spec:
           persistentVolumeClaim:
             claimName: {{ .Values.media.claimName }}
         - name: temp
-          emptyDir: {}
+          emptyDir:
+            sizeLimit: 50Gi
+        - name: dri
+          hostPath:
+            path: /dev/dri
+            type: Directory
