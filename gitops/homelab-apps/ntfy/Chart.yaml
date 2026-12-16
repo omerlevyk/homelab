@@ -1,6 +1,0 @@
-apiVersion: v2
-name: ntfy
-description: ntfy push notifications (one topic per app)
-type: application
-version: 0.1.0
-appVersion: v2.38.4
