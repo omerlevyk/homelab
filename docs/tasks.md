@@ -23,11 +23,11 @@ Status rule: check the box only when the validation line under that task is true
   Validation: Bazarr is connected to Sonarr and Radarr, languages and subtitle providers are set, and one
   movie and one episode get subtitles.
 
-- [ ] Decommission `ntfy` (replaced by Discord).
-  Validation: ntfy is removed from git and the `public-bypass` Access app (done), and the leftover
-  `ntfy` Deployment/Service/Ingress/ConfigMap and `ntfy-data-pvc` are deleted from the `apps` namespace.
-
 ## Done
+
+- [x] Decommission `ntfy` (replaced by Discord).
+  Validation: ntfy is removed from git and the `public-bypass` Access app, and the leftover
+  `ntfy` Deployment/Service/Ingress/ConfigMap and `ntfy-data-pvc` are deleted from the `apps` namespace.
 
 - [x] Setup notifications: Discord server (replaced `ntfy`), connected to the media apps and `Uptime Kuma`.
   Validation: each app's test notification arrives in the Discord server; the webhook URLs are stored only
