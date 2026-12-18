@@ -17,12 +17,6 @@ Status rule: check the box only when the validation line under that task is true
 
 ### Small tasks
 
-- [ ] Re-enter the `opensubtitles.com` login in Bazarr (Settings > Providers).
-  Validation: the provider status in Bazarr System > Providers is `Good` (not `AuthenticationError`).
-
-- [ ] Install the agent SSH key on homeserver2 (`~/.ssh/homeserver2_ed25519.pub` from the laptop).
-  Validation: `ssh -i ~/.ssh/homeserver2_ed25519 homeserver2@<homeserver2>` logs in without a password prompt.
-
 - [ ] Enable the NVIDIA GTX 1060 (`renderD129`) for k3s workloads.
   Validation: NVIDIA driver + container toolkit on homeserver2, the k3s `nvidia` RuntimeClass and the
   device plugin are installed via GitOps, and `nvidia-smi` works inside a test pod (then Tdarr/Jellyfin
@@ -35,6 +29,12 @@ Status rule: check the box only when the validation line under that task is true
   (for example a Sonarr/Radarr or Tdarr webhook to Discord) runs end to end; credentials live only in n8n.
 
 ## Done
+
+- [x] Re-enter the `opensubtitles.com` login in Bazarr (Settings > Providers).
+  Validation: the provider status in Bazarr System > Providers is `Good` (not `AuthenticationError`).
+
+- [x] Install the agent SSH key on homeserver2 (`~/.ssh/homeserver2_ed25519.pub` from the laptop).
+  Validation: `ssh -i ~/.ssh/homeserver2_ed25519 homeserver2@<homeserver2>` logs in without a password prompt.
 
 - [x] Set up `Bazarr`.
   with movies and shows
