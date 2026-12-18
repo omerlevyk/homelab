@@ -18,6 +18,12 @@ Status rule: check the box only when the validation line under that task is true
   Validation: Bazarr is connected to Sonarr and Radarr, languages and subtitle providers are set, and one
   movie and one episode get subtitles.
 
+- [ ] Re-enter the `opensubtitles.com` login in Bazarr (Settings > Providers).
+  Validation: the provider status in Bazarr System > Providers is `Good` (not `AuthenticationError`).
+
+- [ ] Install the agent SSH key on homeserver2 (`~/.ssh/homeserver2_ed25519.pub` from the laptop).
+  Validation: `ssh -i ~/.ssh/homeserver2_ed25519 homeserver2@<homeserver2>` logs in without a password prompt.
+
 - [ ] Enable the NVIDIA GTX 1060 (`renderD129`) for k3s workloads.
   Validation: NVIDIA driver + container toolkit on homeserver2, the k3s `nvidia` RuntimeClass and the
   device plugin are installed via GitOps, and `nvidia-smi` works inside a test pod (then Tdarr/Jellyfin

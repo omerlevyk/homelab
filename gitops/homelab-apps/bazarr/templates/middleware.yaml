@@ -1,0 +1,11 @@
+# All traffic arrives over HTTPS via the Cloudflare tunnel, but cloudflared -> Traefik is plain HTTP.
+# Without this Bazarr refuses Socket.IO connections ("Reverse proxy scheme not applied").
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ .Release.Name }}-forwarded-https
+  namespace: {{ .Release.Namespace }}
+spec:
+  headers:
+    customRequestHeaders:
+      X-Forwarded-Proto: https
