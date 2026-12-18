@@ -8,15 +8,14 @@ Status rule: check the box only when the validation line under that task is true
 
 ## Open
 
+### Optional
+
 - [ ] better HomePage front,
   with plugins
   Validation: Homepage shows service widgets with live data (for example Sonarr, Radarr, qBittorrent,
   Jellyfin, Uptime Kuma); the widget API keys come from a Kubernetes Secret, not from git.
 
-- [ ] Set up `Bazarr`.
-  with movies and shows
-  Validation: Bazarr is connected to Sonarr and Radarr, languages and subtitle providers are set, and one
-  movie and one episode get subtitles.
+### Small tasks
 
 - [ ] Re-enter the `opensubtitles.com` login in Bazarr (Settings > Providers).
   Validation: the provider status in Bazarr System > Providers is `Good` (not `AuthenticationError`).
@@ -29,11 +28,18 @@ Status rule: check the box only when the validation line under that task is true
   device plugin are installed via GitOps, and `nvidia-smi` works inside a test pod (then Tdarr/Jellyfin
   can use NVENC).
 
+### Projects
+
 - [ ] Set up `n8n`.
   Validation: n8n runs from GitOps with its data on a PVC, is behind Cloudflare Access, and one workflow
   (for example a Sonarr/Radarr or Tdarr webhook to Discord) runs end to end; credentials live only in n8n.
 
 ## Done
+
+- [x] Set up `Bazarr`.
+  with movies and shows
+  Validation: Bazarr is connected to Sonarr and Radarr, languages and subtitle providers are set, and one
+  movie and one episode get subtitles.
 
 - [x] Set up `Tdarr`.
   Validation: the media libraries are added, transcode plugins are configured, and one test file is
