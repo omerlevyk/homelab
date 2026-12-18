@@ -17,12 +17,12 @@ persistence:
     size: 5Gi
     mountPath: /config
 
+# Whole media volume on one mount, so imports from downloads/ into library/ are
+# hardlinks/instant moves. qBittorrent paths (/downloads) are mapped to /data/downloads
+# with a Remote Path Mapping in the app.
 media:
   mounts:
-    - mountPath: /movies
-      subPath: library/movies
-    - mountPath: /downloads
-      subPath: downloads
+    - mountPath: /data
 
 homepage:
   group: Media

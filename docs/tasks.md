@@ -13,11 +13,6 @@ Status rule: check the box only when the validation line under that task is true
   Validation: Homepage shows service widgets with live data (for example Sonarr, Radarr, qBittorrent,
   Jellyfin, Uptime Kuma); the widget API keys come from a Kubernetes Secret, not from git.
 
-- [ ] Set up `Tdarr`.
-  Validation: the media libraries are added, transcode plugins are configured, and one test file is
-  transcoded and replaced successfully.
-
-
 - [ ] Set up `Bazarr`.
   with movies and shows
   Validation: Bazarr is connected to Sonarr and Radarr, languages and subtitle providers are set, and one
@@ -33,6 +28,10 @@ Status rule: check the box only when the validation line under that task is true
   (for example a Sonarr/Radarr or Tdarr webhook to Discord) runs end to end; credentials live only in n8n.
 
 ## Done
+
+- [x] Set up `Tdarr`.
+  Validation: the media libraries are added, transcode plugins are configured, and one test file is
+  transcoded and replaced successfully.
 
 - [x] Decommission `ntfy` (replaced by Discord).
   Validation: ntfy is removed from git and the `public-bypass` Access app, and the leftover

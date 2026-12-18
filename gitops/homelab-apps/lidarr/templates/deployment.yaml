@@ -39,7 +39,9 @@ spec:
             {{- range .Values.media.mounts }}
             - name: media
               mountPath: {{ .mountPath }}
-              subPath: {{ .subPath }}
+              {{- with .subPath }}
+              subPath: {{ . }}
+              {{- end }}
             {{- end }}
       volumes:
         - name: config

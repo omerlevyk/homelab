@@ -17,12 +17,10 @@ persistence:
     size: 3Gi
     mountPath: /config
 
+# Same /data mount as Sonarr/Radarr, so the file paths they report exist here too.
 media:
   mounts:
-    - mountPath: /tv
-      subPath: library/tv
-    - mountPath: /movies
-      subPath: library/movies
+    - mountPath: /data
 
 homepage:
   group: Media

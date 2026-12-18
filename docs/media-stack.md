@@ -56,6 +56,9 @@ Validation: test file created by qBittorrent is writable by Sonarr/Radarr/Lidarr
 
 - [x] Keep one shared media PV approach for v1 (local-path on single node).
 Validation: each media app mounts the same underlying media root with correct subpaths.
+Sonarr/Radarr/Lidarr/Bazarr mount the whole media volume at `/data` (no subPath), so
+imports from `downloads/` into `library/` are hardlinks. qBittorrent keeps `/downloads`;
+each *arr app has a Remote Path Mapping `/downloads/` -> `/data/downloads/`.
 
 ---
 
