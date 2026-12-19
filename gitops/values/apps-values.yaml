@@ -130,7 +130,7 @@ apps:
         repository: ghcr.io/haveagitgat/tdarr
         tag: 3.13.00
   vaultwarden:
-    enabled: false
+    enabled: true
     helm: true
     containers:
       vaultwarden:
