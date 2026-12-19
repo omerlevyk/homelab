@@ -65,7 +65,7 @@ apps:
     containers:
       landingpage:
         repository: docker.io/omerlevyk/landingpage
-        tag: "3.2"
+        tag: "3.3"
   lidarr:
     enabled: true
     helm: true
