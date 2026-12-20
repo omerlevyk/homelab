@@ -27,7 +27,7 @@ Status rule: check the box only when the validation line under that task is true
   with plugins
   Validation: Homepage shows service widgets with live data (for example Sonarr, Radarr, qBittorrent,
   Jellyfin, Uptime Kuma); the widget API keys come from a Kubernetes Secret, not from git.
-
+r
 - [ ] Enable the NVIDIA GTX 1060 (`renderD129`) for k3s workloads.
   Validation: NVIDIA driver + container toolkit on homeserver2, the k3s `nvidia` RuntimeClass and the
   device plugin are installed via GitOps, and `nvidia-smi` works inside a test pod (then Tdarr/Jellyfin
