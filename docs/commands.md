@@ -53,3 +53,7 @@ traefik   LoadBalancer   10.43.22.107   192.168.1.101,100.78.208.9   80:30398/TC
 local-http-alive: 200
 ╭─ bash  @homeserver                                                                                   ~ 
 ❯
+
+
+
+curl -sv https://homeserver.tail73dbc9.ts.net/alive 2>&1 | grep -E 'subject:|issuer:|verify|^< HTTP|Could not resolve|Failed'
