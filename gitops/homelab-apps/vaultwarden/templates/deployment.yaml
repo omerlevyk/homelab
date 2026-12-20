@@ -25,6 +25,8 @@ spec:
           env:
             - name: TZ
               value: {{ .Values.global.timezone | quote }}
+            - name: DOMAIN
+              value: "https://{{ .Values.host }}"
             - name: SIGNUPS_ALLOWED
               value: "false"
             - name: INVITATIONS_ALLOWED

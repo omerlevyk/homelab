@@ -8,18 +8,20 @@ Status rule: check the box only when the validation line under that task is true
 
 ## Open
 
-- [ ] Configure Tailscale Serve on `homeserver` for private Vaultwarden HTTPS.
-  On 2026-12-19, Serve had no configuration and the certificate did not match the hostname.
-  Keep Vaultwarden off Cloudflare and wait for HTTPS validation before entering credentials.
-  Validation: From a Tailscale client, `https://homeserver.tail73dbc9.ts.net` opens the
-  web vault with a trusted certificate and `/alive` succeeds over HTTPS.
+  ### vaultwarden
 
-- [ ] Verify Vaultwarden account access after HTTPS works.
-  Registration is disabled (`SIGNUPS_ALLOWED=false`). If no account exists, restrict access
-  to the intended user, temporarily enable registration, create the account and disable
-  registration again via GitOps.
-  Validation: New registrations are blocked and the existing account can sign in and sync
-  a test item using a Bitwarden client configured with the self-hosted URL above.
+      - [ ] Configure Tailscale Serve on `homeserver` for private Vaultwarden HTTPS.
+        On 2026-12-19, Serve had no configuration and the certificate did not match the hostname.
+        Keep Vaultwarden off Cloudflare and wait for HTTPS validation before entering credentials.
+        Validation: From a Tailscale client, `https://homeserver.tail73dbc9.ts.net` opens the
+        web vault with a trusted certificate and `/alive` succeeds over HTTPS.
+
+      - [ ] Verify Vaultwarden account access after HTTPS works.
+        Registration is disabled (`SIGNUPS_ALLOWED=false`). If no account exists, restrict access
+        to the intended user, temporarily enable registration, create the account and disable
+        registration again via GitOps.
+        Validation: New registrations are blocked and the existing account can sign in and sync
+        a test item using a Bitwarden client configured with the self-hosted URL above.
 
 - [ ] better HomePage front,
   with plugins
