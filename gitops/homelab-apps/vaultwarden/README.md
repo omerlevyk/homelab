@@ -11,4 +11,5 @@ Private-only password manager for Tailscale clients.
 - `SIGNUPS_ALLOWED=false`
 - `INVITATIONS_ALLOWED=false`
 - Keep this app private-only
-- Add HTTPS before using it as a daily driver from mobile clients
+- HTTPS is terminated by Tailscale Serve on the host (`tailscale serve --bg --https=443 http://127.0.0.1:80`); this is host config, not GitOps
+- To create another account: set `SIGNUPS_ALLOWED` to `"true"`, register, then set it back to `"false"` via GitOps
