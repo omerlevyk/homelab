@@ -12,3 +12,7 @@ local-path pvc-03197059-f2ad-4038-b37d-44a26971cfaf
 sudo: sqlite3: command not found
 ╭─ bash  @homeserver                                                                                   ~ 
 ❯
+
+
+sudo ls /var/lib/rancher/k3s/storage/ | grep vaultwarden
+sudo python3 -c "import sqlite3,glob; p=glob.glob('/var/lib/rancher/k3s/storage/pvc-03197059-*/db.sqlite3')[0]; print(p); c=sqlite3.connect('file:'+p+'?mode=ro', uri=True); print('users:', c.execute('select count(*) from users').fetchone()[0])"
