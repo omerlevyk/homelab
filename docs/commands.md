@@ -7,3 +7,9 @@ Traceback (most recent call last):
 IndexError: list index out of range
 ╭─ bash  @homeserver                                                                                   ~ 
 166ms ❯
+
+
+sudo python3 -c "import sqlite3; p='/var/lib/rancher/k3s/storage/pvc-03197059-f2ad-4038-b37d-44a26971cfaf_apps_vaultwarden-data-pvc/db.sqlite3'; c=sqlite3.connect('file:'+p+'?mode=ro', uri=True); print('users:', c.execute('select count(1) from users').fetchone()[0])"
+
+
+sudo ls -la /var/lib/rancher/k3s/storage/pvc-03197059-f2ad-4038-b37d-44a26971cfaf_apps_vaultwarden-data-pvc/
