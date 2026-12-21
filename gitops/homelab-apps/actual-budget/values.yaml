@@ -1,0 +1,6 @@
+port: 5006
+homepage:
+  group: Applications
+  name: Actual Budget
+  icon: mdi-wallet
+  description: Personal budgets and spending

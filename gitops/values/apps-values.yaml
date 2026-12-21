@@ -14,6 +14,13 @@ media:
 # Container images: apps.<app>.containers.<container name>.{repository,tag}; this is
 # the only place an app image is set.
 apps:
+  actual-budget:
+    enabled: true
+    helm: true
+    containers:
+      actual-budget:
+        repository: docker.io/actualbudget/actual-server
+        tag: latest
   bazarr:
     enabled: true
     helm: true
