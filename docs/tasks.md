@@ -8,32 +8,87 @@ Status rule: check the box only when the validation line under that task is true
 
 ## Open
 
-  ### optional
-  - [ ] better HomePage front,
-    with plugins
-    Validation: Homepage shows service widgets with live data (for example Sonarr, Radarr, qBittorrent,
-    Jellyfin, Uptime Kuma); the widget API keys come from a Kubernetes Secret, not from git.
+### Service configuration
 
-  ### infrastracion
-  - [ ] Enable the NVIDIA GTX 1060 (`renderD129`) for k3s workloads.
-    Validation: NVIDIA driver + container toolkit on homeserver2, the k3s `nvidia` RuntimeClass and the
-    device plugin are installed via GitOps, and `nvidia-smi` works inside a test pod (then Tdarr/Jellyfin
-    can use NVENC).
+- [ ] Finish configuring [n8n](https://n8n.omerlevy03.com). Set up a first workflow using `Homelab Ollama`.
+  Validation: A manual test run completes and returns the expected model response.
 
-  ### New Services
-  - [ ] `n8n` - automaions amd stuff
-  - [ ] Authentik - for SSO
-  - [ ] Paperless-ngx - for pdfs and documents
-  - [ ] IT-Tool - yeah sure way not, could be usefull
-  - [ ] ZFS/NextCloud - start building a NAS
-  - [ ] Audiobookshelf and Kavita
+- [ ] Finish configuring [Actual Budget](https://actual-budget.omerlevy03.com). Set up the budget, accounts and categories.
+  Validation: Reopen the budget in a second session and verify that the accounts and categories have synced.
 
+- [ ] Finish configuring SearXNG. Review enabled search engines and language preferences.
+  Validation: A test search in [Open WebUI](https://open-webui.omerlevy03.com) returns relevant results in the preferred language.
 
+### Optional
 
+- [ ] Add live service widgets to Homepage.
+  Validation: Widgets display live data from services such as Sonarr, Radarr,
+  qBittorrent, Jellyfin and Uptime Kuma. API keys come from a Kubernetes Secret.
 
+### New Services
 
+- [ ] Authentik - Provide single sign-on
+- [ ] Paperless-ngx - Organize PDFs and documents
+- [ ] ZFS and Nextcloud - Build a NAS and share files
+- [ ] Audiobookshelf and Kavita - Host audiobooks and ebooks
+- [ ] Immich - Back up and browse photos and videos
+- [ ] Velero + Kopia - Back up Kubernetes resources and persistent volume data, then test recovery
 
 ## Done
+
+- [x] Connect Open WebUI to SearXNG (2026-12-22).
+  Validation: WebUI returned search results for “Kubernetes documentation”
+  through the internal search service. Search uses snippets, without loading full pages.
+
+- [x] Enable local Whisper transcription in Open WebUI (2026-12-22).
+  Validation: The transcription endpoint returned text for a synthetic speech clip.
+
+- [x] Deploy [n8n](https://n8n.omerlevy03.com) and connect Ollama (2026-12-22).
+  Validation: HTTPS and owner login succeeded. n8n tested the internal Ollama URL
+  successfully. Select `Homelab Ollama` in an Ollama node to use the connection.
+  The initial owner password is in the `n8n-owner` Secret in `apps`.
+  Back up the separate `n8n-auth` encryption key with the n8n data volume.
+
+- [x] Enable GPU acceleration for Ollama (2026-12-22, `e11f9f4`).
+  Validation: Argo CD reported Synced and Healthy. Ollama used the GTX 1060 for
+  all 29 layers of `qwen3:1.7b` and 33 of 37 layers of `qwen3:4b`.
+
+  | Model | CPU cold | GPU cold | CPU warm | GPU warm |
+  | --- | ---: | ---: | ---: | ---: |
+  | Qwen3 1.7B | 4.82 s | 4.93 s | 0.62 s | 0.25 s |
+  | Qwen3 4B | 8.42 s | 8.07 s | 1.64 s | 0.80 s |
+
+  Single “hello” requests from the WebUI pod to Ollama with four threads,
+  thinking disabled and a 16-token cap. The 1.7B model finished in 10 tokens.
+  Both 4B runs reached the cap before completing the reply.
+
+- [x] Verify the GTX 1060 in Kubernetes on `homeserver2` (2026-12-22).
+  Validation: After raising `fs.inotify.max_user_instances` to 512 in
+  `/etc/sysctl.d/90-homelab-inotify.conf`, the device plugin registered one
+  allocatable GPU and `nvidia-smi -L` identified the card in the test pod.
+
+- [x] Verify the NVIDIA driver and container runtime on the host (2026-12-22).
+  Validation: After reboot, `nvidia-smi` reported a GTX 1060 with 3072 MiB and
+  driver 580.196.07. The NVIDIA container runtime reported version 1.20.3.
+
+- [x] Stage the NVIDIA device plugin and optional Ollama GPU support (2026-12-22).
+  Validation: Argo CD reported the plugin synced and healthy with zero eligible
+  nodes before reboot. Ollama stayed on CPU with `apps.ollama.gpu: false`.
+
+- [x] Set Ollama keep-alive to 15 minutes and install `qwen3:1.7b` (2026-12-22).
+  Validation: `ollama ps` confirmed model retention. On CPU, a direct Ollama
+  request for “hello” took 4.82 seconds cold and 0.62 seconds warm with four
+  threads and thinking disabled.
+
+- [x] Deploy [Open WebUI](https://open-webui.omerlevy03.com) (2026-12-22).
+  Validation: Argo CD reported a healthy deployment. Admin login and the
+  Ollama model list through WebUI both returned HTTP 200.
+
+- [x] Deploy [Actual Budget](https://actual-budget.omerlevy03.com) (2026-12-21).
+  Validation: Kubernetes completed the rollout and Argo CD reported Synced and Healthy.
+
+- [x] Deploy [IT-Tools](https://it-tools.omerlevy03.com) (2026-12-21).
+  Validation: Kubernetes completed the rollout and Argo CD reported Synced and Healthy.
 
 - [x] Configure Tailscale Serve on `homeserver` for private Vaultwarden HTTPS (2026-12-20).
   Validation: From a Tailscale client, `https://homeserver.tail73dbc9.ts.net` opens the

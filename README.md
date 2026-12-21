@@ -7,6 +7,7 @@ definitions, and supporting operational documentation.
 ## Documentation
 
 - [Documentation index](docs/README.md)
+- [Apps and services](docs/services.md)
 - [Architecture](docs/architecture.md)
 - [Argo CD operating model](docs/argocd-operating-model.md)
 - [Hardware inventory](docs/hardware.md)
