@@ -92,7 +92,7 @@ apps:
     enabled: true
     helm: true
   ollama:
-    gpu: false
+    gpu: true
     enabled: true
     helm: true
     containers:
