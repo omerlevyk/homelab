@@ -1,0 +1,6 @@
+port: 5678
+homepage:
+  group: Applications
+  name: n8n
+  icon: mdi-workflow
+  description: Workflow automation

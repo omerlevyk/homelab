@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-settings
+  namespace: {{ .Release.Namespace }}
+data:
+  settings.yml: |
+    use_default_settings: true
+    server:
+      bind_address: "0.0.0.0"
+      port: {{ .Values.port }}
+      limiter: false
+    search:
+      formats: [html, json]

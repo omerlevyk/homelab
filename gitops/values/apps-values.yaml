@@ -91,6 +91,13 @@ apps:
   media-storage:
     enabled: true
     helm: true
+  n8n:
+    enabled: true
+    helm: true
+    containers:
+      n8n:
+        repository: docker.io/n8nio/n8n
+        tag: "2.50.17"
   ollama:
     gpu: true
     enabled: true
@@ -137,6 +144,13 @@ apps:
       radarr:
         repository: lscr.io/linuxserver/radarr
         tag: latest
+  searxng:
+    enabled: true
+    helm: true
+    containers:
+      searxng:
+        repository: docker.io/searxng/searxng
+        tag: "2026.12.20-7338ddb46"
   sonarr:
     enabled: true
     helm: true
