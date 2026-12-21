@@ -52,6 +52,13 @@ apps:
       homepage:
         repository: ghcr.io/gethomepage/homepage
         tag: latest
+  it-tools:
+    enabled: true
+    helm: true
+    containers:
+      it-tools:
+        repository: ghcr.io/corentinth/it-tools
+        tag: latest
   jellyfin:
     enabled: true
     helm: true

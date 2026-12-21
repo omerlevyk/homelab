@@ -1,0 +1,5 @@
+apiVersion: v2
+name: it-tools
+description: Browser-based developer utilities
+type: application
+version: 0.1.0

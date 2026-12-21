@@ -1,0 +1,6 @@
+port: 80
+homepage:
+  group: Applications
+  name: IT-Tools
+  icon: mdi-tools
+  description: Developer utilities
