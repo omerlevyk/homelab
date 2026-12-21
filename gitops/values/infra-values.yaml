@@ -24,6 +24,13 @@ infra:
       cloudflared:
         repository: cloudflare/cloudflared
         tag: latest
+  nvidia-device-plugin:
+    enabled: true
+    namespace: kubeSystem
+    containers:
+      plugin:
+        repository: nvcr.io/nvidia/k8s-device-plugin
+        tag: v0.17.1
   # IngressRoute for the Traefik dashboard; no containers.
   traefik-dashboard:
     enabled: true

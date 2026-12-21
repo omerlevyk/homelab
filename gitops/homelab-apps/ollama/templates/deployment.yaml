@@ -18,6 +18,9 @@ spec:
         app: {{ .Release.Name }}
         app.kubernetes.io/name: {{ .Release.Name }}
     spec:
+      {{- if .Values.apps.ollama.gpu }}
+      runtimeClassName: nvidia
+      {{- end }}
       containers:
         - name: {{ .Release.Name }}
           image: "{{ (index $c .Release.Name).repository }}:{{ (index $c .Release.Name).tag }}"
@@ -35,6 +38,9 @@ spec:
               cpu: "1"
               memory: 3Gi
             limits:
+              {{- if .Values.apps.ollama.gpu }}
+              nvidia.com/gpu: 1
+              {{- end }}
               cpu: "5"
               memory: 6Gi
           readinessProbe:
