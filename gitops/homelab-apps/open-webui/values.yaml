@@ -1,0 +1,6 @@
+port: 8080
+homepage:
+  group: Applications
+  name: Open WebUI
+  icon: mdi-chat
+  description: Chat with local Ollama models

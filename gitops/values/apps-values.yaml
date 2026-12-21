@@ -98,6 +98,13 @@ apps:
       ollama:
         repository: ollama/ollama
         tag: 0.12.6
+  open-webui:
+    enabled: true
+    helm: true
+    containers:
+      open-webui:
+        repository: ghcr.io/open-webui/open-webui
+        tag: v0.14.3
   overseerr:
     enabled: true
     helm: true
