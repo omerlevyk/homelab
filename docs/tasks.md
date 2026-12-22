@@ -15,6 +15,14 @@ Status rule: check the box only when the validation line under that task is true
 
 ### Optional
 
+- [ ] Add n8n backup and certificate checks with Discord alerts.
+  Validation: A daily run reports the last backup age of the n8n data and Vaultwarden.
+  Depends on the Velero + Kopia task.
+
+- [ ] Add an n8n weekly Actual Budget spending summary to Discord.
+  Validation: A manual run posts spending by category. Depends on the Actual Budget
+  setup and an Actual HTTP API sidecar.
+
 - [ ] Add live service widgets to Homepage.
   Validation: Widgets display live data from services such as Sonarr, Radarr,
   qBittorrent, Jellyfin and Uptime Kuma. API keys come from a Kubernetes Secret.
@@ -29,6 +37,14 @@ Status rule: check the box only when the validation line under that task is true
 - [ ] Velero + Kopia - Back up Kubernetes resources and persistent volume data, then test recovery
 
 ## Done
+
+- [x] Add n8n automations with Discord notifications (2026-12-22, `8d95559`).
+  Validation: Manual runs of the daily digest, tech briefing, stuck downloads alert and
+  weekly watch suggestions posted to Discord. Sonarr and Radarr test events reached the
+  import language check. A synthetic Uptime Kuma DOWN event posted an enriched alert,
+  and the Uptime Kuma webhook notification (all monitors) sent its test successfully.
+  n8n reads the cluster through a read-only `kubectl proxy` sidecar; Secrets return 403.
+  Workflows use `qwen3:1.7b`, because `qwen3:4b` writes its reasoning into the reply.
 
 - [x] Finish configuring [n8n](https://n8n.omerlevy03.com) with a first workflow (2026-12-22).
   Validation: The manual run of `Homelab Ollama test` (Manual Trigger, Basic LLM Chain,
