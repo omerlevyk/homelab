@@ -16,9 +16,6 @@ Status rule: check the box only when the validation line under that task is true
 - [ ] Finish configuring [Actual Budget](https://actual-budget.omerlevy03.com). Set up the budget, accounts and categories.
   Validation: Reopen the budget in a second session and verify that the accounts and categories have synced.
 
-- [ ] Finish configuring SearXNG. Review enabled search engines and language preferences.
-  Validation: A test search in [Open WebUI](https://open-webui.omerlevy03.com) returns relevant results in the preferred language.
-
 ### Optional
 
 - [ ] Add live service widgets to Homepage.
@@ -35,6 +32,11 @@ Status rule: check the box only when the validation line under that task is true
 - [ ] Velero + Kopia - Back up Kubernetes resources and persistent volume data, then test recovery
 
 ## Done
+
+- [x] Finish configuring [SearXNG](https://searxng.omerlevy03.com) (2026-12-22, `f6718f8`).
+  Validation: A JSON search from the Open WebUI pod for “latest stable kubernetes release”
+  returned 25 English results led by kubernetes.io (v1.38), with no unresponsive engines.
+  Default language is English, Bing is enabled, and SearXNG is the Homepage search provider.
 
 - [x] Connect Open WebUI to SearXNG (2026-12-22).
   Validation: WebUI returned search results for “Kubernetes documentation”
