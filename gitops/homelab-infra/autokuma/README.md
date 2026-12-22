@@ -42,5 +42,4 @@ Use the in-cluster Service URL
 (those return the Cloudflare Access login). Removing an entry deletes the monitor.
 
 ## Not monitored
-- `vaultwarden`: excluded from the apps catalog (`gitops/clusters/prod/apps-appset.yaml`).
-- `tdarr`: `replicas: 0`.
+- `uptime-kuma` and `autokuma` themselves.

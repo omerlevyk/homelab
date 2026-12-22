@@ -33,6 +33,27 @@ data:
   home-assistant.json: |
     { "type": "http", "name": "Home Assistant", "parent_name": "group-services",
       "url": "http://home-assistant.{{ $apps }}.svc.cluster.local:8123/" }
+  actual-budget.json: |
+    { "type": "http", "name": "Actual Budget", "parent_name": "group-services",
+      "url": "http://actual-budget.{{ $apps }}.svc.cluster.local:5006/health" }
+  filedock.json: |
+    { "type": "http", "name": "Filedock", "parent_name": "group-services",
+      "url": "http://filedock.{{ $apps }}.svc.cluster.local:8080/healthz" }
+  it-tools.json: |
+    { "type": "http", "name": "IT-Tools", "parent_name": "group-services",
+      "url": "http://it-tools.{{ $apps }}.svc.cluster.local:80/" }
+  n8n.json: |
+    { "type": "http", "name": "n8n", "parent_name": "group-services",
+      "url": "http://n8n.{{ $apps }}.svc.cluster.local:5678/healthz" }
+  open-webui.json: |
+    { "type": "http", "name": "Open WebUI", "parent_name": "group-services",
+      "url": "http://open-webui.{{ $apps }}.svc.cluster.local:8080/health" }
+  searxng.json: |
+    { "type": "http", "name": "SearXNG", "parent_name": "group-services",
+      "url": "http://searxng.{{ $apps }}.svc.cluster.local:8080/healthz" }
+  vaultwarden.json: |
+    { "type": "http", "name": "Vaultwarden", "parent_name": "group-services",
+      "url": "http://vaultwarden.{{ $apps }}.svc.cluster.local:80/alive" }
 
   # Media (gitops/homelab-apps)
   jellyfin.json: |
@@ -59,6 +80,9 @@ data:
   bazarr.json: |
     { "type": "http", "name": "Bazarr", "parent_name": "group-media",
       "url": "http://bazarr.{{ $apps }}.svc.cluster.local:6767/" }
+  tdarr.json: |
+    { "type": "http", "name": "Tdarr", "parent_name": "group-media",
+      "url": "http://tdarr.{{ $apps }}.svc.cluster.local:8265/api/v2/status" }
 
   # Platform (infra / obs)
   argocd.json: |
