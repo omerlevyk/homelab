@@ -17,7 +17,10 @@
     disk: /
 
 - search:
-    provider: [google, duckduckgo, brave]
+    provider: custom
+    url: https://searxng.{{ .Values.global.domain }}/search?q=
+    # Fetched server-side by Homepage, so the in-cluster Service is used.
+    suggestionUrl: http://searxng.{{ .Values.global.namespaces.apps }}.svc:8080/autocompleter?q=
     focus: true
     showSearchSuggestions: true
     target: _self
