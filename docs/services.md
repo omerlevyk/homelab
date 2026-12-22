@@ -21,7 +21,7 @@ Ports below are internal Kubernetes Service ports. Use the links for browser acc
 | [Actual Budget](https://actual-budget.omerlevy03.com) | Personal budgets and spending | 5006 |
 | [n8n](https://n8n.omerlevy03.com) | Automate workflows with the Homelab Ollama connection | 5678 |
 | [Open WebUI](https://open-webui.omerlevy03.com) | Chat with local models and transcribe speech with built-in Whisper | 8080 |
-| SearXNG | Web search for Open WebUI at `http://searxng.apps.svc:8080/search` (cluster only) | 8080 |
+| [SearXNG](https://searxng.omerlevy03.com) | Private web search in the browser; Open WebUI uses `http://searxng.apps.svc:8080/search` | 8080 |
 | Ollama | Local model API at `http://ollama.apps.svc:11434` (cluster only) | 11434 |
 
 ## Media

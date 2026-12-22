@@ -9,6 +9,13 @@ data:
     server:
       bind_address: "0.0.0.0"
       port: {{ .Values.port }}
+      base_url: "https://{{ .Release.Name }}.{{ .Values.global.domain }}/"
       limiter: false
     search:
       formats: [html, json]
+      default_lang: "en"
+      languages: [all, en, he]
+      autocomplete: "duckduckgo"
+    engines:
+      - name: bing
+        disabled: false

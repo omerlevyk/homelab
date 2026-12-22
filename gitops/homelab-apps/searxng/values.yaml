@@ -1,1 +1,6 @@
 port: 8080
+homepage:
+  group: Applications
+  name: SearXNG
+  icon: mdi-magnify
+  description: Private web search
