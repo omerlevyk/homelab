@@ -14,7 +14,6 @@ data:
     search:
       formats: [html, json]
       default_lang: "en"
-      languages: [all, en, he]
       autocomplete: "duckduckgo"
     engines:
       - name: bing
