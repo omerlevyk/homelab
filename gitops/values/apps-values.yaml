@@ -98,6 +98,9 @@ apps:
       n8n:
         repository: docker.io/n8nio/n8n
         tag: "2.50.17"
+      kubectl:
+        repository: registry.k8s.io/kubectl
+        tag: v1.35.4
   ollama:
     gpu: true
     enabled: true

@@ -18,6 +18,7 @@ spec:
         app: {{ .Release.Name }}
         app.kubernetes.io/name: {{ .Release.Name }}
     spec:
+      serviceAccountName: {{ .Release.Name }}
       securityContext:
         fsGroup: 1000
         runAsUser: 1000
@@ -80,6 +81,23 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /home/node/.n8n
+        # Read-only Kubernetes API for workflows at http://127.0.0.1:8001 (RBAC in rbac.yaml).
+        - name: kubectl-proxy
+          image: "{{ $c.kubectl.repository }}:{{ $c.kubectl.tag }}"
+          args:
+            - proxy
+            - --address=127.0.0.1
+            - --port=8001
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
       volumes:
         - name: data
           persistentVolumeClaim:

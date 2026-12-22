@@ -10,9 +10,6 @@ Status rule: check the box only when the validation line under that task is true
 
 ### Service configuration
 
-- [ ] Finish configuring [n8n](https://n8n.omerlevy03.com). Set up a first workflow using `Homelab Ollama`.
-  Validation: A manual test run completes and returns the expected model response.
-
 - [ ] Finish configuring [Actual Budget](https://actual-budget.omerlevy03.com). Set up the budget, accounts and categories.
   Validation: Reopen the budget in a second session and verify that the accounts and categories have synced.
 
@@ -32,6 +29,11 @@ Status rule: check the box only when the validation line under that task is true
 - [ ] Velero + Kopia - Back up Kubernetes resources and persistent volume data, then test recovery
 
 ## Done
+
+- [x] Finish configuring [n8n](https://n8n.omerlevy03.com) with a first workflow (2026-12-22).
+  Validation: The manual run of `Homelab Ollama test` (Manual Trigger, Basic LLM Chain,
+  Ollama Chat Model `qwen3:1.7b` via `Homelab Ollama`, thinking off) succeeded in 2.5 s
+  and returned the expected reply `homelab ok`.
 
 - [x] Finish configuring [SearXNG](https://searxng.omerlevy03.com) (2026-12-22, `f6718f8`).
   Validation: A JSON search from the Open WebUI pod for “latest stable kubernetes release”
