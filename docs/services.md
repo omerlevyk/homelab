@@ -13,7 +13,7 @@ Ports below are internal Kubernetes Service ports. Use the links for browser acc
 
 | Service | Purpose | Ports |
 | --- | --- | ---: |
-| [Homepage](https://homepage.omerlevy03.com) | Dashboard and shortcuts | 3000 |
+| [Homepage](https://homepage.omerlevy03.com) | Dashboard | 3000 |
 | [Filedock](https://filedock.omerlevy03.com) | Upload and manage files | 8080 |
 | [Home Assistant](https://home-assistant.omerlevy03.com) | Control smart devices and run automations | 8123 |
 | [Vaultwarden](https://homeserver.tail73dbc9.ts.net) | Password vault over Tailscale | 80 |

@@ -12,9 +12,6 @@ quicklaunch:
   searchDescriptions: true
   hideInternetSearch: false
 layout:
-  Shortcuts:
-    style: row
-    columns: 6
   Infrastructure:
     style: column
     columns: 3
