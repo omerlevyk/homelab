@@ -7,28 +7,6 @@
         href: https://gitlab.com/omerlevyk/homelab/
         description: Source control
         icon: https://p1.hiclipart.com/preview/691/625/170/numix-circle-for-windows-gitlab-icon-png-icon-thumbnail.jpg
-    
-- Networking:
-    - Traefik:
-        href: https://traefik.{{ .Values.global.domain }}/dashboard/
-        description: Ingress dashboard
-        icon: traefik.png
-    - Router:
-        href: http://192.168.1.1
-        description: LAN gateway
-        icon: router.png
-
-- Security:
-    - Tailscale:
-        href: https://login.tailscale.com/admin/machines
-        description: Tailnet admin
-        icon: tailscale.png
-    - Cloudflare:
-        href: https://dash.cloudflare.com
-        description: DNS, tunnels, and edge
-        icon: cloudflare.png
-
-- Applications:
     - CV:
         href: https://{{ .Values.global.domain }}
         description: Omer Levy CV
@@ -37,3 +15,25 @@
         href: https://{{ index .Values.global "domain-nitzan" }}
         description: Studio NSL website
         icon: mdi-web
+
+- Operations:
+    - Traefik:
+        href: https://traefik.{{ .Values.global.domain }}/dashboard/
+        description: Ingress dashboard
+        icon: traefik.png
+        weight: 60
+    - Tailscale:
+        href: https://login.tailscale.com/admin/machines
+        description: Tailnet admin
+        icon: tailscale.png
+        weight: 30
+    - Cloudflare:
+        href: https://dash.cloudflare.com
+        description: DNS, tunnels, and edge
+        icon: cloudflare.png
+        weight: 40
+    - Router:
+        href: http://192.168.1.1
+        description: LAN gateway
+        icon: router.png
+        weight: 80

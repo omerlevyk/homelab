@@ -8,6 +8,7 @@ metadata:
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: Media
     gethomepage.dev/name: Qbittorrent
+    gethomepage.dev/weight: "60"
     gethomepage.dev/icon: qbittorrent.png
     gethomepage.dev/description: "Torrent client"
     gethomepage.dev/href: "https://{{ $host }}"

@@ -6,8 +6,9 @@ metadata:
   namespace: {{ .Release.Namespace }}
   annotations:
     gethomepage.dev/enabled: "true"
-    gethomepage.dev/group: Monitoring
+    gethomepage.dev/group: Operations
     gethomepage.dev/name: Uptime Kuma
+    gethomepage.dev/weight: "50"
     gethomepage.dev/icon: uptime-kuma.png
     gethomepage.dev/description: Endpoint monitoring
     gethomepage.dev/href: "https://{{ $host }}"

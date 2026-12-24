@@ -6,8 +6,9 @@ metadata:
   namespace: {{ .Release.Namespace }}
   annotations:
     gethomepage.dev/enabled: "true"
-    gethomepage.dev/group: Applications
+    gethomepage.dev/group: Media
     gethomepage.dev/name: Overseerr
+    gethomepage.dev/weight: "10"
     gethomepage.dev/icon: overseerr.png
     gethomepage.dev/description: "Media requests"
     gethomepage.dev/href: "https://{{ $host }}"

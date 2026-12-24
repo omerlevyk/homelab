@@ -27,3 +27,4 @@ homepage:
   name: Bazarr
   icon: bazarr.png
   description: Subtitle management
+  weight: 40

@@ -55,8 +55,9 @@ spec:
             path: /
             annotations:
               gethomepage.dev/enabled: "true"
-              gethomepage.dev/group: Monitoring
+              gethomepage.dev/group: Operations
               gethomepage.dev/name: Grafana
+              gethomepage.dev/weight: "20"
               gethomepage.dev/icon: grafana.png
               gethomepage.dev/description: Dashboards and metrics
               gethomepage.dev/href: "https://grafana.omerlevy03.com"
@@ -84,8 +85,9 @@ spec:
               - /
             annotations:
               gethomepage.dev/enabled: "true"
-              gethomepage.dev/group: Monitoring
+              gethomepage.dev/group: Operations
               gethomepage.dev/name: Prometheus
+              gethomepage.dev/weight: "70"
               gethomepage.dev/icon: prometheus.png
               gethomepage.dev/description: Metrics and targets
               gethomepage.dev/href: "https://prometheus.omerlevy03.com"

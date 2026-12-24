@@ -29,3 +29,4 @@ homepage:
   name: Lidarr
   icon: lidarr.png
   description: Music management
+  weight: 80

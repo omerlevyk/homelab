@@ -7,7 +7,6 @@ headerStyle: clean
 hideVersion: true
 statusStyle: "dot"
 useEqualHeights: true
-maxGroupColumns: 5
 target: _self
 quicklaunch:
   searchDescriptions: true
@@ -19,12 +18,9 @@ layout:
   Applications:
     style: column
     columns: 3
-  Networking:
+  Operations:
     style: column
     columns: 3
-  Security:
-    style: column
-    columns: 3
-  Storage:
+  Media:
     style: column
     columns: 3

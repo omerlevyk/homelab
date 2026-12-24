@@ -6,8 +6,9 @@ metadata:
   namespace: {{ .Release.Namespace }}
   annotations:
     gethomepage.dev/enabled: "true"
-    gethomepage.dev/group: Networking
+    gethomepage.dev/group: Operations
     gethomepage.dev/name: Traefik
+    gethomepage.dev/weight: "60"
     gethomepage.dev/icon: traefik.png
     gethomepage.dev/description: Ingress dashboard
     gethomepage.dev/href: "https://{{ $host }}/dashboard/"

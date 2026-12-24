@@ -26,3 +26,4 @@ homepage:
   name: Prowlarr
   icon: prowlarr.png
   description: Indexer management
+  weight: 50

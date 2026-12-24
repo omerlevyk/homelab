@@ -8,6 +8,7 @@ metadata:
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: Media
     gethomepage.dev/name: Tdarr
+    gethomepage.dev/weight: "70"
     gethomepage.dev/icon: tdarr.png
     gethomepage.dev/description: "Media transcoding"
     gethomepage.dev/href: "https://{{ $host }}"

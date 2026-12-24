@@ -29,3 +29,4 @@ homepage:
   name: Sonarr
   icon: sonarr.png
   description: TV management
+  weight: 30

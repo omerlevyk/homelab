@@ -9,6 +9,7 @@ metadata:
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: {{ .Values.homepage.group }}
     gethomepage.dev/name: {{ .Values.homepage.name }}
+    gethomepage.dev/weight: {{ .Values.homepage.weight | quote }}
     gethomepage.dev/icon: {{ .Values.homepage.icon }}
     gethomepage.dev/description: {{ .Values.homepage.description | quote }}
     gethomepage.dev/href: "https://{{ $host }}"
