@@ -7,7 +7,7 @@ headerStyle: clean
 hideVersion: true
 statusStyle: "dot"
 useEqualHeights: true
-fiveColumns: true
+maxGroupColumns: 5
 target: _self
 quicklaunch:
   searchDescriptions: true
