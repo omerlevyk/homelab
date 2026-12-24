@@ -1,178 +1,166 @@
 # ArgoCD Operating Model
 
-Date: 2026-06-15
-Updated: 2026-12-01 (ApplicationSet layout)
-Owner: Omer
-Scope: steady-state GitOps operating model for the `homeserver` single-node k3s cluster.
+Date created: 2026-06-15 · Updated: 2026-12-24 · Owner: Omer
 
-## Purpose
+How ArgoCD deploys the `homeserver` k3s cluster from Git: which object owns
+what, how apps are added or removed, and the rules that keep the root app
+small. Read this before changing ArgoCD ownership, the catalog or sync order.
 
-This document defines what the ArgoCD root app owns, what child apps own, and how to operate the repo day to day without reintroducing a monolithic root app.
+[Overview](#how-it-fits-together) · [Ownership](#who-owns-what) ·
+[Catalog](#the-catalog) · [Child app policy](#child-app-policy) ·
+[Sync order](#sync-order) · [Day-2 operations](#day-2-operations) ·
+[Rules](#rules) · [Healthy state](#healthy-state)
 
-## Current Model
+---
 
-ArgoCD uses an app-of-apps layout.
+## How it fits together
 
-- Root application: `homelab-root`
-- Child applications: one ArgoCD `Application` per infra service or workload
-- ArgoCD namespace: `infra`
-- Runtime cluster target: `homeserver`
+ArgoCD runs in the `infra` namespace and uses an **app-of-apps** layout: one
+root Application creates two ApplicationSets, and each ApplicationSet creates
+one child Application per catalog entry.
 
-The goal is:
-- `homelab-root` declares the application catalog
-- child applications own the actual workload manifests
-- day-2 operations happen on child apps, not on the root app
+```mermaid
+flowchart TD
+    Git[(GitLab: homelab, main)] --> Root
 
-## What `homelab-root` Owns
+    Root["homelab-root<br/>gitops/clusters/prod"]
+    Root --> NS[namespaces.yaml]
+    Root --> CRD[prometheus-operator-crds]
+    Root --> Self["ArgoCD self-management<br/>gitops/clusters/argocd"]
+    Root --> KPS["kube-prometheus-stack<br/>Application, obs"]
+    Root --> AppsSet["ApplicationSet homelab-apps"]
+    Root --> InfraSet["ApplicationSet homelab-infra"]
 
-`homelab-root` should remain thin.
+    AppsVals[/"values/apps-values.yaml<br/>apps.&lt;name&gt;"/] -.catalog.-> AppsSet
+    InfraVals[/"values/infra-values.yaml<br/>infra.&lt;name&gt;"/] -.catalog.-> InfraSet
 
-It owns only:
-- ArgoCD self-management resources under `gitops/clusters/argocd`
-- shared bootstrap resources that must exist before normal child apps (`gitops/clusters/prod/namespaces.yaml`)
-- the two ApplicationSets that generate the child apps:
-  - `homelab-apps` (`gitops/clusters/prod/apps-appset.yaml`): git directory generator, one app per `gitops/homelab-apps/<name>/`
-  - `homelab-infra` (`gitops/clusters/prod/infra-appset.yaml`): one app per `infra.<name>` in `gitops/values/infra-values.yaml` (`enabled`, `namespace`), path `gitops/homelab-infra/<name>/`
-- shared CRD/bootstrap layers that are intentionally managed at the root level:
-  `gitops/homelab-infra/prometheus-operator-crds` and the `kube-prometheus-stack` Application in
-  `gitops/homelab-infra/kube-prometheus-stack`
-
-It should not directly own ordinary app workloads from `gitops/homelab-apps/*`.
-
-## What Child Applications Own
-
-Each child `Application` owns one workload or infra component.
-
-Examples:
-- infra children (`homelab-infra`):
-  - `cloudflared` (namespace `infra`)
-  - `traefik-dashboard` (namespace `kube-system`)
-  - `uptime-kuma` (namespace `apps`)
-  - `autokuma` (namespace `apps`, Uptime Kuma monitors from git)
-- root-owned:
-  - `kube-prometheus-stack`
-- app children (`homelab-apps`, namespace `apps`):
-  - `homepage`
-  - `jellyfin`
-  - `qbittorrent`
-  - `prowlarr`
-  - `sonarr`
-  - `radarr`
-  - `lidarr`
-  - `bazarr`
-  - `overseerr`
-  - `tdarr`
-  - `home-assistant`
-  - `filedock`
-  - `vaultwarden` has `enabled: false` in `gitops/values/apps-values.yaml` (not deployed)
-
-Each child app owns:
-- sync state
-- prune behavior
-- diff/health visibility
-- rollback history
-- its own manifests in `gitops/homelab-apps/<name>` or `gitops/homelab-infra/<name>`
-
-## Repo Layout
-
-Relevant layout:
-
-```text
-gitops/clusters/
-  prod/
-    kustomization.yaml
-    namespaces.yaml
-    apps-appset.yaml
-    infra-appset.yaml
-  argocd/
-
-gitops/homelab-apps/
-  <app>/
-
-gitops/homelab-infra/
-  autokuma/
-  cloudflared/
-  kube-prometheus-stack/
-  prometheus-operator-crds/
-  traefik-dashboard/
-  uptime-kuma/
+    AppsSet --> A1[jellyfin] & A2[sonarr] & A3["... one per app"]
+    InfraSet --> I1[cloudflared] & I2[uptime-kuma] & I3["... one per component"]
 ```
 
-Rule:
-- add new apps as a `gitops/homelab-apps/<name>/` folder plus an `apps.<name>` entry in
-  `gitops/values/apps-values.yaml`; `homelab-apps` creates the child app
-- add new infra as a `gitops/homelab-infra/<name>/` folder plus an `infra.<name>` entry in `gitops/values/infra-values.yaml`
-- do not add normal app workload directories directly back into `gitops/clusters/prod/kustomization.yaml`
+- **The catalog is a values file.** `apps-values.yaml` and `infra-values.yaml`
+  list what is deployed; the ApplicationSets read them with a git files
+  generator.
+- **Every child app is a Helm chart.** It is rendered with
+  `global-values.yaml` first and then its catalog values file, so shared
+  settings (domain, timezone, namespaces, images) are never hardcoded.
+- **Day-to-day work happens on child apps**, not on the root.
 
-## Sync Waves
+---
 
-Applications generated by an ApplicationSet are not ordered by the root app's sync waves, so the
-ApplicationSet templates set no waves. Ordering works like this:
+## Who owns what
 
-- root (`homelab-root`): Namespaces and CRDs are applied before other kinds in the same sync
-- generated apps: `syncPolicy.retry` (5 tries, 10s backoff doubling to 3m) retries apps that start
-  before a dependency is ready
-- both ApplicationSets set `preserveResourcesOnDeletion: true`, so deleting or renaming an
-  ApplicationSet never deletes workloads
+| Layer | Object | Defined in | Owns |
+| --- | --- | --- | --- |
+| Root | Application `homelab-root` | `gitops/clusters/argocd/root-application.yaml` | Namespaces, CRDs, ArgoCD self-management, `kube-prometheus-stack`, the two ApplicationSets |
+| Apps catalog | ApplicationSet `homelab-apps` | `gitops/clusters/prod/apps-appset.yaml` | One Application per enabled `apps.<name>`, path `gitops/homelab-apps/<name>/`, namespace `apps` |
+| Infra catalog | ApplicationSet `homelab-infra` | `gitops/clusters/prod/infra-appset.yaml` | One Application per enabled `infra.<name>`, path `gitops/homelab-infra/<name>/`, namespace from the entry |
+| Monitoring | Application `kube-prometheus-stack` | `gitops/homelab-infra/kube-prometheus-stack/` | Prometheus, Grafana, operator (root-owned on purpose, with its CRDs) |
+| Workloads | Child Applications | Generated | Their own manifests, sync state, prune, diff, health and rollback history |
 
-Routine updates to a single child app can still be synced independently.
+`homelab-root` stays **thin**: it never owns ordinary workloads from
+`gitops/homelab-apps/*`.
 
-## Day-2 Operations
+---
 
-Use `homelab-root` only when:
-- adding a new child application
-- removing a child application
-- moving an app to a different repo path
-- changing root/bootstrap wiring
-- changing ApplicationSet definitions
+## The catalog
 
-Use child applications when:
-- syncing a changed app
-- refreshing app status
-- reviewing diffs
-- debugging health or drift
-- retrying failed rollouts
-- rolling back one app
+The values files are the source of truth; this table is a snapshot.
 
-## Practical Rules
+| ApplicationSet | Entries | Namespace |
+| --- | --- | --- |
+| `homelab-apps` | actual-budget, bazarr, cv, filedock, home-assistant, homepage, it-tools, jellyfin, landingpage, lidarr, media-storage, n8n, ollama, open-webui, overseerr, prowlarr, qbittorrent, radarr, searxng, sonarr, tdarr, vaultwarden | `apps` |
+| `homelab-infra` | autokuma, uptime-kuma | `apps` |
+| `homelab-infra` | cloudflared | `infra` |
+| `homelab-infra` | nvidia-device-plugin, traefik-dashboard | `kube-system` |
+| Root-owned | prometheus-operator-crds, kube-prometheus-stack | `obs` |
 
-- Sync `homelab-root` when the application catalog changes.
-- Sync child apps when their workload manifests change.
-- Start debugging at the child app level first.
-- Keep root small and predictable.
-- Avoid mixing CRD/bootstrap concerns with normal app ownership unless there is a clear reason.
-- Before deleting or renaming an ApplicationSet, confirm the live object has
-  `preserveResourcesOnDeletion: true` and every PV is `Retain`. Without it, deleting the
-  ApplicationSet deletes its apps' workloads and PVCs (this happened in the 2026-12-01 migration).
+Catalog entry fields:
 
-## Change Workflow
+| File | Fields |
+| --- | --- |
+| `apps-values.yaml` | `apps.<name>.enabled`, `helm: true`, `containers.<container>.{repository,tag}` |
+| `infra-values.yaml` | `infra.<name>.enabled`, `namespace` (a key of `global.namespaces`, e.g. `kubeSystem`), `containers` |
 
-When adding a new app:
-1. Create a Helm chart `gitops/homelab-apps/<name>/` (`Chart.yaml`, `values.yaml`, `templates/`;
-   copy `sonarr` as a start) and add `apps.<name>: { enabled: true, helm: true, containers: ... }`
-   to `gitops/values/apps-values.yaml` (the app catalog). The Helm generator adds the shared values
-   files; take domain, timezone, ingress class, namespace and images from them, never hardcode them.
-   For infra, create a Helm chart `gitops/homelab-infra/<name>/` and add `infra.<name>: { enabled: true, namespace: <key>, containers: ... }` to `gitops/values/infra-values.yaml`, where `<key>` is a key of `global.namespaces` in `gitops/values/global-values.yaml` (add the namespace there first).
-2. Commit and push; the ApplicationSet creates the child app (no root sync needed for apps).
-3. Verify the new child app becomes `Healthy` and `Synced`.
+---
 
-When changing an existing app:
-1. Edit the app manifests under its owned path.
-2. Commit and push.
-3. Sync only that child app unless the root catalog changed.
+## Child app policy
 
-## Anti-Patterns To Avoid
+Every generated Application gets the same policy from its ApplicationSet
+template:
 
-- putting normal workload directories directly under `gitops/clusters/prod/kustomization.yaml`
-- using `homelab-root` for routine app rollouts
-- changing many unrelated apps through the root app when only one child app changed
-- mixing bootstrap ownership and workload ownership without documenting why
+| Setting | Value | Effect |
+| --- | --- | --- |
+| Auto-sync | `prune: true`, `selfHeal: true` | Git changes apply on their own; manual drift is reverted |
+| Namespaces | `CreateNamespace=false` | Namespaces come only from the root / Terraform |
+| Retry | 5 tries, 10 s backoff doubling to 3 min | Apps that start before a dependency is ready recover on their own |
+| Deletion | `preserveResourcesOnDeletion: true` | Removing an app from the catalog keeps its workloads and PVCs |
 
-## Current Success Criteria
+---
 
-The operating model is considered correct when:
-- `homelab-root` stays thin
-- each major service appears as its own ArgoCD `Application`
-- child apps are the main unit of sync and troubleshooting
-- sync order is handled by root kind ordering and child app retries
-- repo structure reflects the ownership model clearly
+## Sync order
+
+Applications generated by an ApplicationSet are not ordered by the root's sync
+waves, so the templates set no waves. Ordering works like this:
+
+1. **Root:** Namespaces and CRDs are applied before other kinds in the same
+   sync.
+2. **Child apps:** the retry policy above re-runs any app that started too
+   early.
+
+A routine change to one child app can always be synced on its own.
+
+---
+
+## Day-2 operations
+
+| Task | Steps | Sync |
+| --- | --- | --- |
+| **Add an app** | 1. Create a Helm chart `gitops/homelab-apps/<name>/` (`Chart.yaml`, `values.yaml`, `templates/`); copy `sonarr` as a start. 2. Add `apps.<name>: { enabled: true, helm: true, containers: ... }` to `apps-values.yaml`. 3. Take domain, timezone, ingress class, namespace and images from the shared values, never hardcode them. | Automatic; verify the new app is `Synced` + `Healthy` |
+| **Add infra** | 1. Add the namespace to `global.namespaces` in `global-values.yaml` if it is new. 2. Create a Helm chart `gitops/homelab-infra/<name>/`. 3. Add `infra.<name>: { enabled: true, namespace: <key>, containers: ... }` to `infra-values.yaml`. | Automatic |
+| **Change an app** | Edit files under its own path, commit, push. | That child app only |
+| **Disable an app** | Set `enabled: false` in the catalog. The Application is deleted; workloads and PVCs keep running. Scale or delete them by hand if needed. | Automatic |
+| **Debug an app** | Start at the child app: diff, events, health, rollout history. | Child app |
+| **Change wiring** | Edit `gitops/clusters/prod/` or an ApplicationSet. | `homelab-root` |
+
+Use **`homelab-root`** only to add or remove child apps, move an app to a new
+path, or change root / ApplicationSet wiring. Use **child apps** for syncing,
+refreshing, diffs, drift, failed rollouts and rollbacks.
+
+---
+
+## Rules
+
+Do:
+
+- Keep the root small and predictable.
+- Sync the root when the catalog or wiring changes; sync a child app when its
+  manifests change.
+- Start debugging at the child app level.
+- Document any exception where bootstrap and workload ownership are mixed.
+
+Don't:
+
+- Add normal workload folders directly to
+  `gitops/clusters/prod/kustomization.yaml`.
+- Use `homelab-root` for routine app rollouts.
+- Change many unrelated apps through the root when only one app changed.
+
+> **Lesson from the 2026-12-01 migration:** before deleting or renaming an
+> ApplicationSet, confirm the live object has
+> `preserveResourcesOnDeletion: true` and every PV is `Retain`. Without it,
+> deleting the ApplicationSet deletes its apps' workloads and PVCs.
+
+---
+
+## Healthy state
+
+The model is working when:
+
+- `homelab-root` stays thin (bootstrap + ApplicationSets only).
+- Every service appears as its own ArgoCD Application.
+- Child apps are the unit of sync and troubleshooting.
+- Sync order relies on root kind ordering and child app retries.
+- The repo layout matches the ownership table above.
+
+Repo layout details: [gitops/README.md](../gitops/README.md).
