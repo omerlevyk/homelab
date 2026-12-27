@@ -1,0 +1,6 @@
+port: 8000
+homepage:
+  group: Applications
+  name: Paperless-ngx
+  icon: paperless-ngx.png
+  description: Scan, organize and search documents

@@ -2,7 +2,7 @@
 
 [Homepage](https://homepage.omerlevy03.com) · [Argo CD](https://argocd.omerlevy03.com) · [Grafana](https://grafana.omerlevy03.com) · [Uptime Kuma](https://uptime-kuma.omerlevy03.com)
 
-Everything running on the cluster, as of **24 December 2026**, grouped like
+Everything running on the cluster, as of **27 December 2026**, grouped like
 the Homepage dashboard. Click an app name to open it.
 
 [Infrastructure](#infrastructure) · [Applications](#applications) · [Operations](#operations) ·
@@ -40,6 +40,7 @@ Ports are internal Kubernetes Service ports, not browser ports.
 | [IT-Tools](https://it-tools.omerlevy03.com) | Developer utilities in the browser | Login | 80 |
 | [n8n](https://n8n.omerlevy03.com) | Workflow automation, connected to Ollama | Login | 5678 |
 | [Open WebUI](https://open-webui.omerlevy03.com) | Chat with local models, built-in Whisper speech-to-text | Login | 8080 |
+| [Paperless-ngx](https://paperless-ngx.omerlevy03.com) | Organize and search scanned documents and PDFs | Login | 8000 |
 | [SearXNG](https://searxng.omerlevy03.com) | Private web search; Open WebUI uses `http://searxng.apps.svc:8080/search` | Login | 8080 |
 | Ollama | Local model API on the GPU at `http://ollama.apps.svc:11434` | Cluster | 11434 |
 
@@ -100,16 +101,14 @@ Platform pieces that have no dashboard of their own.
 | Service | Category | Purpose |
 | --- | --- | --- |
 | Authentik | Identity | Single sign-on across apps |
-
-More ideas are in the [architecture roadmap](architecture.md#roadmap).
-
-| Paperless-ngx | Documents | Organize and search scanned documents and PDFs |
 | ZFS | Storage | Manage storage pools and snapshots for the NAS |
 | Nextcloud | File sharing | Sync and share files stored on the NAS |
 | Audiobookshelf | Media | Stream audiobooks and podcasts |
 | Kavita | Media | Organize and read ebooks, comics and manga |
 | Immich | Media | Back up and browse photos and videos |
 | Velero + Kopia | Backups | Back up Kubernetes resources and persistent volume data, then test recovery |
+
+More ideas are in the [architecture roadmap](architecture.md#roadmap).
 
 ## Configuration
 

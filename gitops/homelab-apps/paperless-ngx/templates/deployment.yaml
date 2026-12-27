@@ -1,0 +1,85 @@
+{{- $c := (index .Values.apps .Release.Name).containers }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  revisionHistoryLimit: {{ .Values.global.revisionHistoryLimit }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+        app.kubernetes.io/name: {{ .Release.Name }}
+    spec:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      automountServiceAccountToken: false
+      initContainers:
+        - name: redis
+          restartPolicy: Always
+          image: "{{ $c.redis.repository }}:{{ $c.redis.tag }}"
+          args: ["redis-server", "--bind", "127.0.0.1", "--appendonly", "yes"]
+          startupProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            periodSeconds: 2
+            failureThreshold: 60
+          volumeMounts:
+            - name: archive
+              mountPath: /data
+              subPath: redis
+      containers:
+        - name: {{ .Release.Name }}
+          image: "{{ (index $c .Release.Name).repository }}:{{ (index $c .Release.Name).tag }}"
+          ports:
+            - name: http
+              containerPort: {{ .Values.port }}
+          envFrom:
+            - secretRef:
+                name: {{ .Release.Name }}
+          env:
+            - name: PAPERLESS_ADMIN_USER
+              value: admin
+            - name: PAPERLESS_URL
+              value: "https://{{ .Release.Name }}.{{ .Values.global.domain }}"
+            - name: PAPERLESS_TIME_ZONE
+              value: {{ .Values.global.timezone }}
+            - name: PAPERLESS_REDIS
+              value: redis://127.0.0.1:6379
+            - name: PAPERLESS_OCR_LANGUAGES
+              value: heb
+            - name: PAPERLESS_OCR_LANGUAGE
+              value: eng+heb
+            - name: PAPERLESS_TASK_WORKERS
+              value: "1"
+            - name: PAPERLESS_THREADS_PER_WORKER
+              value: "2"
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 3Gi
+          volumeMounts:
+            {{- range list "data" "media" "consume" "export" }}
+            - name: archive
+              mountPath: /usr/src/paperless/{{ . }}
+              subPath: {{ . }}
+            {{- end }}
+      volumes:
+        - name: archive
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-data-pvc

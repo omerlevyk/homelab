@@ -129,6 +129,16 @@ apps:
       overseerr:
         repository: ghcr.io/seerr-team/seerr
         tag: latest
+  paperless-ngx:
+    enabled: true
+    helm: true
+    containers:
+      paperless-ngx:
+        repository: ghcr.io/paperless-ngx/paperless-ngx
+        tag: "3.6.3"
+      redis:
+        repository: docker.io/library/redis
+        tag: 7-alpine
   prowlarr:
     enabled: true
     helm: true
