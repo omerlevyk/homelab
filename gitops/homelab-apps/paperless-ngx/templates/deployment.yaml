@@ -50,6 +50,8 @@ spec:
               value: admin
             - name: PAPERLESS_URL
               value: "https://{{ .Release.Name }}.{{ .Values.global.domain }}"
+            - name: PAPERLESS_ALLOWED_HOSTS
+              value: "{{ .Release.Name }}.{{ .Values.global.domain }},{{ .Release.Name }}.{{ .Release.Namespace }}.svc.cluster.local,localhost,127.0.0.1"
             - name: PAPERLESS_TIME_ZONE
               value: {{ .Values.global.timezone }}
             - name: PAPERLESS_REDIS
