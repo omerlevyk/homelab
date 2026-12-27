@@ -1,0 +1,10 @@
+{
+  "name": "actual-budget-importer",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@actual-app/api": "__ACTUAL_API_VERSION__",
+    "israeli-bank-scrapers": "6.13.3",
+    "puppeteer": "^24.40.0"
+  }
+}

@@ -21,6 +21,9 @@ apps:
       actual-budget:
         repository: docker.io/actualbudget/actual-server
         tag: latest
+      importer:
+        repository: ghcr.io/puppeteer/puppeteer
+        tag: 26.3.0
   bazarr:
     enabled: true
     helm: true

@@ -4,3 +4,11 @@ homepage:
   name: Actual Budget
   icon: mdi-wallet
   description: Personal budgets and spending
+# Bank Otsar Hahayal -> Actual importer CronJob (see README.md).
+importer:
+  schedule: "0 6 * * *"
+  # Budget "My Finances" (Settings -> Advanced -> Sync ID).
+  syncId: 66c0e918-d5fc-4ff0-8f16-1f23dd486707
+  accountName: אוצר החייל
+  # Never import transactions before this date (the budget starts Dec 2026).
+  startDate: "2026-12-01"

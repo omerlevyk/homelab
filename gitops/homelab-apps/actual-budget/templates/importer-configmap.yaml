@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-importer
+  namespace: {{ .Release.Namespace }}
+data:
+  run.sh: |
+{{ .Files.Get "files/run.sh" | indent 4 }}
+  package.json: |
+{{ .Files.Get "files/package.json" | indent 4 }}
+  import.mjs: |
+{{ .Files.Get "files/import.mjs" | indent 4 }}
