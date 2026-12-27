@@ -13,7 +13,7 @@ Status rule: check the box only when the validation line under that task is true
 - [ ] Finish configuring [Actual Budget](https://actual-budget.omerlevy03.com). Set up the budget, accounts and categories.
   Validation: Reopen the budget in a second session and verify that the accounts and categories have synced.
 
-- [ ] Enable the Otsar Hahayal bank import for Actual Budget (CronJob `actual-budget-importer`,
+- [X] Enable the Otsar Hahayal bank import for Actual Budget (CronJob `actual-budget-importer`,
   see `gitops/homelab-apps/actual-budget/README.md`). On the homeserver, create the Secret
   (values are typed at hidden prompts, never on the command line), then push the chart change:
 
@@ -32,7 +32,7 @@ Status rule: check the box only when the validation line under that task is true
   Validation: A manual run (`kubectl -n apps create job --from=cronjob/actual-budget-importer actual-budget-importer-manual`)
   logs `added` transactions and the account "אוצר החייל" appears in Actual.
 
-- [ ] Give my wife access to Actual Budget. Actual stays in password mode (shared server
+- [x] Give my wife access to Actual Budget. Actual stays in password mode (shared server
   password, same "My Finances" budget). Cloudflare Access (dashboard, not Terraform):
   1. Zero Trust → Settings → Authentication → Login methods: add **One-time PIN** (if missing).
   2. Access → Applications → Add → Self-hosted: name `actual-budget`, public hostname
