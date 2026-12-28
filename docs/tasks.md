@@ -59,13 +59,22 @@ Status rule: check the box only when the validation line under that task is true
 ## Done
 
 
-
-
+whoami
 export KUBECONFIG=$HOME/.kube/config
-IP=$(kubectl -n apps get svc actual-budget -o jsonpath='{.spec.clusterIP}')
-P=$(kubectl -n apps get secret actual-budget-importer -o jsonpath='{.data.ACTUAL_PASSWORD}' | base64 -d)
-printf '{"password":"%s"}' "$P" | curl -s -H 'Content-Type: application/json' --data @- "http://$IP:5006/account/login" | grep -o '"status":"[a-z]*"'
-unset P
+ls -l "$KUBECONFIG"
+kubectl get nodes
+
+read -rs -p "Actual server password: " A; echo
+read -r  -p "Otsar Hahayal username: " U
+read -rs -p "Otsar Hahayal password: " P; echo
+kubectl -n apps create secret generic actual-budget-importer \
+  --from-env-file=<(printf 'ACTUAL_PASSWORD=%s\nBANK_USERNAME=%s\nBANK_PASSWORD=%s\n' "$A" "$U" "$P") \
+  --dry-run=client -o yaml | kubectl apply -f -
+unset A U P
+
+kubectl -n apps delete job actual-budget-importer-manual --ignore-not-found
+kubectl -n apps create job --from=cronjob/actual-budget-importer actual-budget-importer-manual
+kubectl -n apps logs -f job/actual-budget-importer-manual
 
 
 kubectl -n apps delete job actual-budget-importer-manual
