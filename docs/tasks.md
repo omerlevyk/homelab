@@ -57,3 +57,17 @@ Status rule: check the box only when the validation line under that task is true
   qBittorrent, Jellyfin and Uptime Kuma. API keys come from a Kubernetes Secret.
 
 ## Done
+
+
+
+
+export KUBECONFIG=$HOME/.kube/config
+IP=$(kubectl -n apps get svc actual-budget -o jsonpath='{.spec.clusterIP}')
+P=$(kubectl -n apps get secret actual-budget-importer -o jsonpath='{.data.ACTUAL_PASSWORD}' | base64 -d)
+printf '{"password":"%s"}' "$P" | curl -s -H 'Content-Type: application/json' --data @- "http://$IP:5006/account/login" | grep -o '"status":"[a-z]*"'
+unset P
+
+
+kubectl -n apps delete job actual-budget-importer-manual
+kubectl -n apps create job --from=cronjob/actual-budget-importer actual-budget-importer-manual
+kubectl -n apps logs -f job/actual-budget-importer-manual
