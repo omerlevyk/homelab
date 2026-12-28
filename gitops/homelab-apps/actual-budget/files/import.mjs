@@ -53,17 +53,24 @@ try {
 
   for (const account of result.accounts) {
     const name = result.accounts.length === 1 ? baseName : `${baseName} ${account.accountNumber}`;
+    // Otsar Hahayal reuses `identifier` (a reference number) for several transactions,
+    // so the ID is identifier + date + amount + an occurrence counter for exact repeats.
+    const seen = new Map();
     const txns = account.txns
       .filter(t => t.status === 'completed')
       .map(t => {
         const date = toLocalDate(t.date);
+        const amount = api.utils.amountToInteger(t.chargedAmount);
+        const key = `${t.identifier ?? t.description}-${date}-${amount}`;
+        const n = (seen.get(key) ?? 0) + 1;
+        seen.set(key, n);
         return {
           date,
-          amount: api.utils.amountToInteger(t.chargedAmount),
+          amount,
           payee_name: t.description,
           imported_payee: t.description,
           notes: t.memo || undefined,
-          imported_id: `otsar-hahayal-${account.accountNumber}-${t.identifier ?? `${date}-${t.chargedAmount}-${t.description}`}`,
+          imported_id: `otsar-hahayal-${account.accountNumber}-${key}-${n}`,
           cleared: true,
         };
       });
