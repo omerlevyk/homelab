@@ -74,7 +74,7 @@ function toActual(source, account) {
     });
 }
 
-async function importSource(source, browser) {
+async function importSource(source, browserContext) {
   const existing = await api.getAccounts();
   const floor = isCard(source) ? cardsScrapeFrom : config.startDate;
   // First run of a source: scrape everything from the floor, later runs only the lookback.
@@ -86,8 +86,7 @@ async function importSource(source, browser) {
     companyId: CompanyTypes[source.company],
     startDate: new Date(since),
     combineInstallments: false,
-    browser,
-    skipCloseBrowser: true,
+    browserContext,
   });
   const result = await scraper.scrape(credentials);
   if (!result.success) {
@@ -151,11 +150,15 @@ try {
         console.log(`${source.account}: skipped, ${missing.join(', ')} not in the Secret`);
         continue;
       }
+      // Own context (cookies/session) per source: two logins to the same site in one session fail.
+      const context = await browser.createBrowserContext();
       try {
-        await importSource(source, browser);
+        await importSource(source, context);
       } catch (error) {
         failed++;
         console.error(`${source.account}: ${error.message}`);
+      } finally {
+        await context.close();
       }
     }
   } finally {
