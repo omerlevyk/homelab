@@ -35,15 +35,15 @@ Status rule: check the box only when the validation line under that task is true
 
 ### Optional
 
-- [ ] Add n8n Actual Budget automations to Discord: daily schedule check (fixes a
-  schedule amount after 2 payments in a row with another amount, warns on missed
-  payments), uncategorized transactions, weekly + monthly (15th-to-15th) reports.
-  Uses the `actual-budget-http-api` service (see `gitops/homelab-apps/actual-budget/README.md`).
-  Validation: A manual run of each workflow posts to Discord; the schedule check fixes a
-  test schedule whose amount differs from its last 2 payments.
-
 - [ ] Add live service widgets to Homepage.
   Validation: Widgets display live data from services such as Sonarr, Radarr,
   qBittorrent, Jellyfin and Uptime Kuma. API keys come from a Kubernetes Secret.
 
 ## Done
+
+- [x] Add n8n Actual Budget automations to Discord: daily schedule check (fixes a
+  schedule amount after 2 payments in a row with another amount, warns on missed
+  payments), uncategorized transactions, weekly + monthly reports.
+  Uses the `actual-budget-http-api` service (see `gitops/homelab-apps/actual-budget/README.md`).
+  Validation: A manual run of each workflow posts to Discord; the schedule check fixes a
+  test schedule whose amount differs from its last 2 payments.

@@ -77,6 +77,15 @@ header `x-api-key`. Swagger: `/api-docs/` on the same port.
   Actual upgrade bump the `http-api` tag in `gitops/values/apps-values.yaml` to the
   matching release if the API starts failing.
 
+n8n workflows using it (credential `Actual HTTP API`, posting to the Discord webhook):
+
+| Workflow | When | Does |
+|----------|------|------|
+| Actual - תשלומים קבועים | daily 07:30 | Sets a schedule's amount to its last 2 payments when both are equal and differ from it; reports payments 5+ days late (once) |
+| Actual - סידור עסקאות | daily 07:35 | Gives an uncategorized transaction the only category its payee had (2+ times); lists the rest (once) |
+| Actual - דוח שבועי | Sunday 09:00 | This month so far: income, expenses, savings, next card charge, budget alerts |
+| Actual - סיכום חודשי | 2nd of the month 09:00 | Last month vs the month before, top categories, over-budget categories |
+
 ### Bootstrap (manual, once)
 Secret `actual-budget-http-api`, key `API_KEY` = a random key (n8n keeps the same value
 in its `Actual HTTP API` header credential). Generated on the server, never printed:
