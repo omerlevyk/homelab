@@ -24,8 +24,9 @@ Israeli banks, so the CronJob `actual-budget-importer` does it instead:
   an opening balance = bank balance minus the imported transactions, each card
   (`<company> <person> <last 4 digits>`) with 0.
 - Cards: only purchases charged on/after `importer.cardsFrom` are imported (installments
-  one line per month; a purchase older than `startDate` is dated `startDate`, note
-  `נרכש ב-<date>`). The bank's bill of a card (`1624 - ישראכרט בע"מ`) from `cardsFrom` on
+  one line per month). Each purchase is dated on its bill day (the 15th), note
+  `נרכש ב-<date>`, so every month holds exactly one card bill (like the Excel's 15th cut).
+  The bank's bill of a card (`1624 - ישראכרט בע"מ`) from `cardsFrom` on
   becomes a transfer to that card's account, so spending is not counted twice. Older
   bills stay an expense in `חיובי כרטיסי אשראי`.
 - Chrome runs with `--no-sandbox` (the pod has no SYS_ADMIN / user namespaces); the pod

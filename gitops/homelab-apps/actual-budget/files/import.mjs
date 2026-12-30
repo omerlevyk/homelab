@@ -50,16 +50,17 @@ function toActual(source, account) {
     // Card purchases charged before cardsFrom were paid by bank bills that stay one expense line.
     .filter(t => !isCard(source) || toLocalDate(t.processedDate) >= config.cardsFrom)
     .map(t => {
-      let date = toLocalDate(t.date);
+      const bought = toLocalDate(t.date);
+      // Card purchases count on their bill day (the 15th), so every month holds exactly one bill.
+      let date = isCard(source) ? toLocalDate(t.processedDate) : bought;
       const notes = [t.memo];
       if (t.installments) notes.push(`תשלום ${t.installments.number} מתוך ${t.installments.total}`);
-      if (date < config.startDate) {
-        // The budget starts at startDate; an older purchase charged later counts on that day.
-        notes.push(`נרכש ב-${date}`);
-        date = config.startDate;
-      }
+      // The budget starts at startDate; an older transaction counts on that day.
+      if (date < config.startDate) date = config.startDate;
+      if (date !== bought) notes.push(`נרכש ב-${bought}`);
       const amount = api.utils.amountToInteger(t.chargedAmount);
-      const key = `${t.identifier ?? t.description}-${date}-${amount}`;
+      // The ID uses the purchase date, so it does not change if the dating rule changes.
+      const key = `${t.identifier ?? t.description}-${bought}-${amount}`;
       const n = (seen.get(key) ?? 0) + 1;
       seen.set(key, n);
       return {
