@@ -148,14 +148,14 @@ try {
     for (const source of config.sources) {
       const missing = Object.values(source.credentials).filter(envName => !process.env[envName]);
       if (missing.length > 0) {
-        console.log(`${source.company}: skipped, ${missing.join(', ')} not in the Secret`);
+        console.log(`${source.account}: skipped, ${missing.join(', ')} not in the Secret`);
         continue;
       }
       try {
         await importSource(source, browser);
       } catch (error) {
         failed++;
-        console.error(`${source.company}: ${error.message}`);
+        console.error(`${source.account}: ${error.message}`);
       }
     }
   } finally {

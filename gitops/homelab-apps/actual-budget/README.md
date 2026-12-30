@@ -14,14 +14,15 @@ Israeli banks, so the CronJob `actual-budget-importer` does it instead:
   `files/import.mjs`. The API package must match the server version, so an Actual
   upgrade is picked up on the next run (one longer run for the reinstall).
 - `import.mjs` reads `importer.sources` (passed as `IMPORTER_CONFIG`): Bank Otsar Hahayal
-  plus the Isracard, Amex and Cal cards. A source whose Secret keys are missing is skipped,
-  a failing source fails the run (exit 1) after the other sources were imported.
+  plus the Isracard cards of Omer and of Nitzan (other card companies can be added, see
+  the comment in `values.yaml`). A source whose Secret keys are missing is skipped, a
+  failing source fails the run (exit 1) after the other sources were imported.
 - It scrapes the last 45 days (the first run of a source: everything since
   `importer.startDate`, cards since `importer.cardsFrom` minus 75 days), keeps only
   completed transactions and imports them with `importTransactions` (Actual rules run;
   `imported_id` prevents duplicates). Accounts are created on the first run: the bank with
   an opening balance = bank balance minus the imported transactions, each card
-  (`<name> <last 4 digits>`) with 0.
+  (`<company> <person> <last 4 digits>`) with 0.
 - Cards: only purchases charged on/after `importer.cardsFrom` are imported (installments
   one line per month; a purchase older than `startDate` is dated `startDate`, note
   `נרכש ב-<date>`). The bank's bill of a card (`1624 - ישראכרט בע"מ`) from `cardsFrom` on
@@ -33,20 +34,17 @@ Israeli banks, so the CronJob `actual-budget-importer` does it instead:
   `gitops/values/apps-values.yaml`.
 
 ### Bootstrap (manual, once)
-Create the Secret (namespace `apps`). Do not commit it. Keys:
+Create the Secret (namespace `apps`). Do not commit it. Keys (`<P>` = `OMER` or `NITZAN`):
 
 | Key | Value |
 |-----|-------|
 | `ACTUAL_PASSWORD` | Actual server password |
 | `BANK_USERNAME`, `BANK_PASSWORD` | Otsar Hahayal website login |
-| `ISRACARD_ID`, `ISRACARD_CARD6_DIGITS`, `ISRACARD_PASSWORD` | Isracard login: ID number, first 6 digits of a card, password |
-| `AMEX_ID`, `AMEX_CARD6_DIGITS`, `AMEX_PASSWORD` | Amex login (same fields) |
-| `CAL_USERNAME`, `CAL_PASSWORD` | Cal (Visa Cal) website login |
+| `<P>_ISRACARD_ID`, `<P>_ISRACARD_CARD6_DIGITS`, `<P>_ISRACARD_PASSWORD` | Isracard login: ID number, first 6 digits of one of the cards, password |
 
-One login returns all cards of its owner. A card with another owner (another ID) needs
-its own source in `importer.sources` with other key names (e.g. `ISRACARD2_ID`, ...).
-Put the values in a local file outside the repo (`KEY=value` lines) so they never appear
-on the command line, then:
+One login returns all of that person's cards at that company (each becomes an account).
+Put the values in a local file outside the repo (`KEY=value` lines, including the existing
+keys - `apply` replaces the whole Secret) so they never appear on the command line, then:
 
 ```powershell
 kubectl -n apps create secret generic actual-budget-importer `

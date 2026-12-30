@@ -16,6 +16,8 @@ importer:
   cardsFrom: "2027-01-01"
   # company = israeli-bank-scrapers CompanyTypes key; credentials = scraper field -> Secret key.
   # A source whose Secret keys are missing is skipped. {card} = the card's last 4 digits.
+  # One login per person per card company returns all of that person's cards there.
+  # Other companies: amex (id/card6Digits/password), visaCal or max (username/password).
   sources:
     - company: otsarHahayal
       type: bank
@@ -23,13 +25,9 @@ importer:
       credentials: {username: BANK_USERNAME, password: BANK_PASSWORD}
     - company: isracard
       type: card
-      account: ישראכרט {card}
-      credentials: {id: ISRACARD_ID, card6Digits: ISRACARD_CARD6_DIGITS, password: ISRACARD_PASSWORD}
-    - company: amex
+      account: ישראכרט עומר {card}
+      credentials: {id: OMER_ISRACARD_ID, card6Digits: OMER_ISRACARD_CARD6_DIGITS, password: OMER_ISRACARD_PASSWORD}
+    - company: isracard
       type: card
-      account: אמריקן אקספרס {card}
-      credentials: {id: AMEX_ID, card6Digits: AMEX_CARD6_DIGITS, password: AMEX_PASSWORD}
-    - company: visaCal
-      type: card
-      account: כאל {card}
-      credentials: {username: CAL_USERNAME, password: CAL_PASSWORD}
+      account: ישראכרט ניצן {card}
+      credentials: {id: NITZAN_ISRACARD_ID, card6Digits: NITZAN_ISRACARD_CARD6_DIGITS, password: NITZAN_ISRACARD_PASSWORD}

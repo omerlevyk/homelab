@@ -24,16 +24,14 @@ Status rule: check the box only when the validation line under that task is true
   Validation: She opens the URL, gets a PIN by email, logs in with the Actual password and
   sees "My Finances"; an incognito login with another email is denied.
 
-- [ ] Connect the credit cards to the Actual importer. After the importer change is pushed
-  and synced, add the card logins to the `apps/actual-budget-importer` Secret (same
-  local-file + `kubectl apply` command as in `gitops/homelab-apps/actual-budget/README.md`,
-  keeping the existing keys): `ISRACARD_ID`, `ISRACARD_CARD6_DIGITS`, `ISRACARD_PASSWORD`,
-  `AMEX_ID`, `AMEX_CARD6_DIGITS`, `AMEX_PASSWORD`, `CAL_USERNAME`, `CAL_PASSWORD`.
-  If the two Isracard cards (1624, 0182) belong to different people, add a second
-  `isracard` source with `ISRACARD2_*` keys. Then run the importer once by hand.
-  Validation: The job log shows "Created account" for each card, the accounts
-  ישראכרט 1624 / 0182, אמריקן אקספרס 3203 and כאל 4760 have purchases, and the bank's
-  January card bills show as transfers to those accounts.
+- [ ] Connect the credit cards to the Actual importer. Add the Isracard logins of Omer and
+  Nitzan to the `apps/actual-budget-importer` Secret (same local-file + `kubectl apply`
+  command as in `gitops/homelab-apps/actual-budget/README.md`, keeping the existing keys):
+  `OMER_ISRACARD_ID` / `_CARD6_DIGITS` / `_PASSWORD` and the same three `NITZAN_` keys.
+  Then run the importer once by hand.
+  Validation: The job log shows "Created account" for each card (e.g. `ישראכרט עומר 1624`),
+  the card accounts have purchases, and the bank's January card bills show as transfers
+  to those accounts.
 
 ### Optional
 
