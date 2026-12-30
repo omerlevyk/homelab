@@ -10,6 +10,8 @@ Status rule: check the box only when the validation line under that task is true
 
 ### Service configuration
 
+- [ ] tailscale bypass cloudflare accsess
+
 - [x] Give my wife access to Actual Budget. Actual stays in password mode (shared server
   password, same "My Finances" budget). Cloudflare Access (dashboard, not Terraform):
   1. Zero Trust → Settings → Authentication → Login methods: add **One-time PIN** (if missing).
