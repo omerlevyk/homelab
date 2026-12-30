@@ -3,3 +3,4 @@ kind: Kustomization
 resources:
   - root-application.yaml
   - ingress.yaml
+  - podmonitor.yaml

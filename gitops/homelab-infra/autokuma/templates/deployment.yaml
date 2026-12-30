@@ -18,6 +18,9 @@ spec:
       labels:
         app: {{ .Release.Name }}
         app.kubernetes.io/name: {{ .Release.Name }}
+      # The initContainer copies the monitors only at pod start; restart when they change.
+      annotations:
+        checksum/monitors: {{ include (print $.Template.BasePath "/configmap-monitors.yaml") . | sha256sum }}
     spec:
       # ConfigMap volumes also hold hidden ..<timestamp>/ copies of every key; AutoKuma
       # walks subfolders and would create each monitor twice. Copy only the top-level

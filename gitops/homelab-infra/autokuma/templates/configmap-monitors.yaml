@@ -36,6 +36,9 @@ data:
   actual-budget.json: |
     { "type": "http", "name": "Actual Budget", "parent_name": "group-services",
       "url": "http://actual-budget.{{ $apps }}.svc.cluster.local:5006/health" }
+  actual-budget-http-api.json: |
+    { "type": "http", "name": "Actual HTTP API", "parent_name": "group-services",
+      "url": "http://actual-budget-http-api.{{ $apps }}.svc.cluster.local:5007/api-docs/" }
   paperless-ngx.json: |
     { "type": "http", "name": "Paperless-ngx", "parent_name": "group-services",
       "url": "http://paperless-ngx.{{ $apps }}.svc.cluster.local:8000/" }

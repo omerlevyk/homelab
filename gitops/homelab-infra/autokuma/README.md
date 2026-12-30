@@ -35,8 +35,8 @@ Creates the Uptime Kuma monitors from git. The monitor definitions are in
 
 ## Adding a monitor
 Add an entry to `templates/configmap-monitors.yaml` (use `{{ $apps }}` / `{{ $ns.<key> }}` for the
-namespace), push, wait for ArgoCD to sync, then restart the pod
-so the initContainer copies the new files: `kubectl -n apps rollout restart deploy/autokuma`.
+namespace) and push. The pod has a `checksum/monitors` annotation, so an ArgoCD sync restarts it
+and the initContainer copies the new files.
 Use the in-cluster Service URL
 (`http://<svc>.<namespace>.svc.cluster.local:<port>`), not `*.omerlevy03.com`
 (those return the Cloudflare Access login). Removing an entry deletes the monitor.

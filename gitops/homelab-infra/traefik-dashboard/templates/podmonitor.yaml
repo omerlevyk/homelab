@@ -1,0 +1,15 @@
+# k3s built-in Traefik (--metrics.prometheus.entrypoint=metrics, :9100).
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: traefik
+  namespace: {{ .Release.Namespace }}
+  labels:
+    release: obs
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: traefik
+  podMetricsEndpoints:
+    - port: metrics
+      path: /metrics

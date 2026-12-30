@@ -1,0 +1,22 @@
+# /metrics needs basic auth: reuse the Kuma admin login of AutoKuma (same namespace).
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    release: obs
+spec:
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  endpoints:
+    - port: http
+      path: /metrics
+      basicAuth:
+        username:
+          name: autokuma-credentials
+          key: username
+        password:
+          name: autokuma-credentials
+          key: password

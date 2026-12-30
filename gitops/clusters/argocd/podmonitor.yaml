@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: argocd
+  namespace: infra
+  labels:
+    release: obs
+spec:
+  # Controller :8082, server :8083, repo-server :8084; pods without a "metrics" port are skipped.
+  selector:
+    matchLabels:
+      app.kubernetes.io/part-of: argocd
+  podMetricsEndpoints:
+    - port: metrics
+      path: /metrics

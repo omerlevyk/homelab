@@ -35,4 +35,11 @@ kubectl -n obs exec -it sts/obs-grafana -c grafana -- sh -c 'read -s -p "New pas
 
 ## Extra scrape targets
 - cloudflared: `PodMonitor` in `gitops/homelab-infra/cloudflared/templates/podmonitor.yaml` (port `metrics`, `:2000`).
-  Monitors need the label `release: obs` to be picked up.
+- ArgoCD: `PodMonitor` in `gitops/clusters/argocd/podmonitor.yaml` (port `metrics` of every ArgoCD pod that has one).
+- Traefik (k3s built-in, `kube-system`): `PodMonitor` in `gitops/homelab-infra/traefik-dashboard/templates/podmonitor.yaml` (`:9100`).
+- n8n: `PodMonitor` in `gitops/homelab-apps/n8n/templates/podmonitor.yaml` (`N8N_METRICS=true`, port `http`).
+- Uptime Kuma: `ServiceMonitor` in `gitops/homelab-infra/uptime-kuma/templates/servicemonitor.yaml`. `/metrics`
+  needs basic auth; it reuses the Kuma admin login in the `autokuma-credentials` Secret (no API keys in Kuma,
+  otherwise Kuma expects an API key instead).
+
+Monitors need the label `release: obs` to be picked up.
