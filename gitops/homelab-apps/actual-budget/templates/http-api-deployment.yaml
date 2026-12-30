@@ -1,0 +1,78 @@
+{{- $c := (index .Values.apps .Release.Name).containers }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-http-api
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: 1
+  revisionHistoryLimit: {{ .Values.global.revisionHistoryLimit }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-http-api
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}-http-api
+        app.kubernetes.io/name: {{ .Release.Name }}-http-api
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: http-api
+          image: "{{ (index $c "http-api").repository }}:{{ (index $c "http-api").tag }}"
+          env:
+            - name: ACTUAL_SERVER_URL
+              value: "http://{{ .Release.Name }}.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.port }}/"
+            - name: PORT
+              value: {{ .Values.httpApi.port | quote }}
+            - name: ACTUAL_DATA_DIR
+              value: /data
+            # Actual server password (the importer's Secret) and the key n8n sends as
+            # x-api-key (created manually, see README.md).
+            - name: ACTUAL_SERVER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Release.Name }}-importer
+                  key: ACTUAL_PASSWORD
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Release.Name }}-http-api
+                  key: API_KEY
+          ports:
+            - name: http
+              containerPort: {{ .Values.httpApi.port }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 20m
+              memory: 128Mi
+            limits:
+              cpu: 1000m
+              memory: 512Mi
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      # Local copy of the budget, downloaded again from the server after a restart.
+      volumes:
+        - name: data
+          emptyDir: {}

@@ -64,3 +64,24 @@ kubectl -n apps delete job actual-budget-importer-manual
 
 If the bank asks for an SMS code or a password change, the run fails with the
 scraper error type (e.g. `CHANGE_PASSWORD`); log in once on the bank site and rerun.
+
+## HTTP API for n8n
+`actual-budget-http-api` ([jhonderson/actual-http-api](https://github.com/jhonderson/actual-http-api))
+wraps the Actual API in REST, so n8n workflows can read and change the budget
+(transactions, categories, schedules, `run-query`). Cluster-internal only (no Ingress,
+no Cloudflare route): `http://actual-budget-http-api.apps.svc:5007/v1/budgets/<syncId>/...`,
+header `x-api-key`. Swagger: `/api-docs/` on the same port.
+
+- Signs in with `ACTUAL_PASSWORD` of the importer Secret; its budget copy is an `emptyDir`.
+- The image bundles its own `@actual-app/api`. The server image is `latest`, so after an
+  Actual upgrade bump the `http-api` tag in `gitops/values/apps-values.yaml` to the
+  matching release if the API starts failing.
+
+### Bootstrap (manual, once)
+Secret `actual-budget-http-api`, key `API_KEY` = a random key (n8n keeps the same value
+in its `Actual HTTP API` header credential). Generated on the server, never printed:
+
+```bash
+kubectl -n apps create secret generic actual-budget-http-api \
+  --from-literal=API_KEY="$(openssl rand -hex 32)"
+```

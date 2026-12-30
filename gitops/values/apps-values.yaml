@@ -24,6 +24,9 @@ apps:
       importer:
         repository: ghcr.io/puppeteer/puppeteer
         tag: 26.3.0
+      http-api:
+        repository: docker.io/jhonderson/actual-http-api
+        tag: 26.12.1
   bazarr:
     enabled: true
     helm: true

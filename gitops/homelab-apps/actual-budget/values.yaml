@@ -1,4 +1,7 @@
 port: 5006
+# REST wrapper of the Actual API for n8n (cluster-internal only, see README.md).
+httpApi:
+  port: 5007
 homepage:
   group: Applications
   name: Actual Budget
