@@ -82,7 +82,7 @@ n8n workflows using it (credential `Actual HTTP API`, posting to the Discord web
 | Workflow | When | Does |
 |----------|------|------|
 | Actual - תשלומים קבועים | daily 07:30 | Sets a schedule's amount to its last 2 payments when both are equal and differ from it; reports payments 5+ days late (once) |
-| Actual - סידור עסקאות | daily 07:35 | Gives an uncategorized transaction the only category its payee had (2+ times); lists the rest (once) |
+| Actual - סידור תנועות | daily 07:35 | Every movement gets a payee, a category (not transfers), tags and a schedule: category from the payee's history, else `n8n לא יודע` (tag `#n8n_לא_יודע`, listed in Discord with a suggestion of the local Ollama model); tags from the post rules `category -> append notes`; schedule = the payee's fixed schedule, else the group's catch-all `<group> - כללי` (amount 0, never auto-linked). Creates missing catch-all schedules, payees and the `n8n לא יודע` category |
 | Actual - דוח שבועי | Sunday 09:00 | This month so far: income, expenses, savings, next card charge, budget alerts |
 | Actual - סיכום חודשי | 2nd of the month 09:00 | Last month vs the month before, top categories, over-budget categories |
 
