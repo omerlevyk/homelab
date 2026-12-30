@@ -1,9 +1,9 @@
 # Actual Budget
 
 Actual server (`actual-budget` Deployment, data on `actual-budget-data-pvc`) plus a
-Bank Otsar Hahayal importer.
+bank and credit card importer.
 
-## Bank Otsar Hahayal importer
+## Bank and credit card importer
 Actual's built-in Bank Sync providers (GoCardless, SimpleFIN, ...) do not support
 Israeli banks, so the CronJob `actual-budget-importer` does it instead:
 
@@ -13,20 +13,40 @@ Israeli banks, so the CronJob `actual-budget-importer` does it instead:
   `actual-budget-importer-cache-pvc` (only when the versions change), then runs
   `files/import.mjs`. The API package must match the server version, so an Actual
   upgrade is picked up on the next run (one longer run for the reinstall).
-- `import.mjs` scrapes the last 45 days (never before `importer.startDate`), keeps only
+- `import.mjs` reads `importer.sources` (passed as `IMPORTER_CONFIG`): Bank Otsar Hahayal
+  plus the Isracard, Amex and Cal cards. A source whose Secret keys are missing is skipped,
+  a failing source fails the run (exit 1) after the other sources were imported.
+- It scrapes the last 45 days (the first run of a source: everything since
+  `importer.startDate`, cards since `importer.cardsFrom` minus 75 days), keeps only
   completed transactions and imports them with `importTransactions` (Actual rules run;
-  `imported_id` prevents duplicates). The Actual account (`importer.accountName`) is
-  created on the first run with an opening balance = bank balance minus the
-  imported transactions.
+  `imported_id` prevents duplicates). Accounts are created on the first run: the bank with
+  an opening balance = bank balance minus the imported transactions, each card
+  (`<name> <last 4 digits>`) with 0.
+- Cards: only purchases charged on/after `importer.cardsFrom` are imported (installments
+  one line per month; a purchase older than `startDate` is dated `startDate`, note
+  `נרכש ב-<date>`). The bank's bill of a card (`1624 - ישראכרט בע"מ`) from `cardsFrom` on
+  becomes a transfer to that card's account, so spending is not counted twice. Older
+  bills stay an expense in `חיובי כרטיסי אשראי`.
 - Chrome runs with `--no-sandbox` (the pod has no SYS_ADMIN / user namespaces); the pod
   runs as non-root with all capabilities dropped.
 - Image: `ghcr.io/puppeteer/puppeteer` (Node + Chrome libs + Hebrew fonts), set in
   `gitops/values/apps-values.yaml`.
 
 ### Bootstrap (manual, once)
-Create the Secret (namespace `apps`, keys `ACTUAL_PASSWORD`, `BANK_USERNAME`,
-`BANK_PASSWORD` - the Otsar Hahayal website login). Do not commit it. Put the values in a local file outside the
-repo (three `KEY=value` lines) so they never appear on the command line, then:
+Create the Secret (namespace `apps`). Do not commit it. Keys:
+
+| Key | Value |
+|-----|-------|
+| `ACTUAL_PASSWORD` | Actual server password |
+| `BANK_USERNAME`, `BANK_PASSWORD` | Otsar Hahayal website login |
+| `ISRACARD_ID`, `ISRACARD_CARD6_DIGITS`, `ISRACARD_PASSWORD` | Isracard login: ID number, first 6 digits of a card, password |
+| `AMEX_ID`, `AMEX_CARD6_DIGITS`, `AMEX_PASSWORD` | Amex login (same fields) |
+| `CAL_USERNAME`, `CAL_PASSWORD` | Cal (Visa Cal) website login |
+
+One login returns all cards of its owner. A card with another owner (another ID) needs
+its own source in `importer.sources` with other key names (e.g. `ISRACARD2_ID`, ...).
+Put the values in a local file outside the repo (`KEY=value` lines) so they never appear
+on the command line, then:
 
 ```powershell
 kubectl -n apps create secret generic actual-budget-importer `

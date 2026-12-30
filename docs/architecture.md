@@ -84,6 +84,7 @@ flowchart LR
 | Tier | Hosts | Protection |
 | --- | --- | --- |
 | Private (default) | Every `*.omerlevy03.com` app: ArgoCD, Grafana, Traefik, Homepage, Home Assistant, media apps, ... | Cloudflare Access app `homelab-private`, policy `allow-omer`: GitHub login only, GitHub 2FA |
+| Private, shared | `actual-budget` | Access app `actual-budget`: policies `allow-omer` (GitHub) and `allow-actual-family` (One-time PIN, one allowed email); then the Actual server password |
 | Public bypass | `jellyfin`, `www` | Access app `public-bypass` (Bypass, Everyone): TV and mobile clients cannot complete a login |
 | Public sites | `omerlevy03.com` (CV), `studionsl.com` | Outside the wildcard, no Access app |
 | Tailscale only | Vaultwarden (`*.ts.net`), SSH, Kubernetes API | Not routed through Cloudflare at all |

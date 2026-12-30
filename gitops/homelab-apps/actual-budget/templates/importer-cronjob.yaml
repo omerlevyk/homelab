@@ -41,15 +41,13 @@ spec:
                   value: {{ .Values.importer.syncId | quote }}
                 - name: ACTUAL_DATA_DIR
                   value: /cache/actual-data
-                - name: ACCOUNT_NAME
-                  value: {{ .Values.importer.accountName | quote }}
-                - name: START_DATE
-                  value: {{ .Values.importer.startDate | quote }}
+                - name: IMPORTER_CONFIG
+                  value: {{ .Values.importer | toJson | quote }}
                 - name: PUPPETEER_CACHE_DIR
                   value: /cache/puppeteer
                 - name: npm_config_cache
                   value: /cache/npm
-              # ACTUAL_PASSWORD, BANK_USERNAME, BANK_PASSWORD (created manually, see README.md).
+              # ACTUAL_PASSWORD + the source logins in importer.sources (created manually, see README.md).
               envFrom:
                 - secretRef:
                     name: {{ .Release.Name }}-importer
