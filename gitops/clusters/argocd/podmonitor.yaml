@@ -7,9 +7,15 @@ metadata:
     release: obs
 spec:
   # Controller :8082, server :8083, repo-server :8084; pods without a "metrics" port are skipped.
+  # Dex declares a metrics port (:5558) but does not listen on it.
   selector:
     matchLabels:
       app.kubernetes.io/part-of: argocd
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: NotIn
+        values:
+          - argocd-dex-server
   podMetricsEndpoints:
     - port: metrics
       path: /metrics
